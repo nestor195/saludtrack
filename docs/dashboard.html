@@ -112,12 +112,6 @@
                 </svg>
                 <span>Historial</span>
             </button>
-            <button class="nav-tab" data-tab="api">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
-                </svg>
-                <span>API</span>
-            </button>
             <button class="nav-tab" data-tab="admin" id="admin-tab-btn" style="display: none;">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="12" cy="12" r="3"/>
@@ -269,37 +263,6 @@
                 </div>
             </section>
 
-            <!-- API Tab -->
-            <section id="api-tab" class="tab-content">
-                <div class="section-header">
-                    <h2>API Keys</h2>
-                    <p>Genera claves para usar SaludTrack desde otras aplicaciones por API</p>
-                </div>
-
-                <div class="form-group">
-                    <label for="api-key-nombre" class="form-label">Nombre de la clave</label>
-                    <input type="text" id="api-key-nombre" class="form-input" placeholder="Ej: mi script, la app del reloj..." maxlength="60">
-                </div>
-                <button id="btn-generar-api-key" class="btn-primary">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M12 5v14M5 12h14"/>
-                    </svg>
-                    Generar API Key
-                </button>
-
-                <div id="api-key-nueva" class="api-key-nueva hidden">
-                    <p class="api-key-nueva-aviso"><strong>Copiala ahora:</strong> por seguridad no se vuelve a mostrar.</p>
-                    <div class="api-key-nueva-fila">
-                        <input type="text" id="api-key-valor" class="form-input" readonly>
-                        <button id="btn-copiar-api-key" class="btn-secondary">Copiar</button>
-                    </div>
-                </div>
-
-                <div id="api-keys-list" class="tipos-list api-keys-list"></div>
-
-                <div id="api-docs" class="api-docs"></div>
-            </section>
-
             <!-- Admin Tab -->
             <section id="admin-tab" class="tab-content">
                 <div class="section-header">
@@ -415,7 +378,6 @@
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-functions-compat.js"></script>
     
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -427,7 +389,6 @@
     <script src="js/auth.js"></script>
     <script src="js/firestore.js"></script>
     <script src="js/sync.js"></script>
-    <script src="js/apikeys.js"></script>
     <script src="js/dashboard.js"></script>
     
     <!-- Service Worker Registration -->
