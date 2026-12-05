@@ -1,2 +1,61 @@
-# saludtrack
-monitoreo de mediciones
+# SaludTrack
+
+PWA para registrar y seguir mediciones de salud personales: presión arterial, glucosa y peso. Funciona sin conexión y sincroniza con la nube cuando vuelve internet.
+
+**Demo en vivo:** https://nestor195.github.io/saludtrack/
+
+<p align="center">
+  <img src="docs/screenshots/1-login.png" alt="Pantalla de inicio de SaludTrack" width="300">
+</p>
+
+## Qué hace
+
+- Login con Google (Firebase Authentication).
+- Registro de mediciones con formulario que cambia según el tipo (presión con sistólica y diastólica, glucosa, peso) y observaciones opcionales.
+- Historial en lista y en gráficos (Chart.js), con filtros por tipo y rango de fechas.
+- Funciona offline: guarda en IndexedDB y sincroniza con Firestore al recuperar la conexión.
+- Instalable en el celular o la computadora como app (manifest y service worker).
+
+## Tecnologías
+
+- HTML, CSS y JavaScript sin framework
+- Firebase: Authentication y Firestore
+- IndexedDB y Service Worker
+- Chart.js
+
+## Estructura
+
+La app completa está en la carpeta `docs/`, que es lo que publica GitHub Pages.
+
+```
+docs/
+├── index.html          # login
+├── dashboard.html      # panel principal
+├── manifest.json
+├── service-worker.js
+├── offline.html
+├── css/
+├── js/                 # auth, firestore, sync, dashboard, utilidades
+├── lib/indexeddb.js
+└── assets/icons/
+```
+
+## Correrlo en local
+
+1. Cloná el repo.
+2. Creá un proyecto en [Firebase Console](https://console.firebase.google.com/), activá Authentication con Google y Firestore, y registrá una app web.
+3. Poné tu configuración en `docs/js/firebase-config.js`.
+4. Configurá las reglas de Firestore para que cada usuario solo lea y escriba sus propios datos (`usuarios/{uid}`).
+5. Serví la carpeta `docs/` con cualquier servidor estático, por ejemplo `python -m http.server 8080 --directory docs`.
+
+Más detalle en [docs/README.md](docs/README.md).
+
+## Instalar como app
+
+- **Android (Chrome):** menú, "Añadir a pantalla de inicio".
+- **iOS (Safari):** compartir, "Añadir a pantalla de inicio".
+- **Escritorio (Chrome/Edge):** ícono de instalar en la barra de direcciones.
+
+## Licencia
+
+MIT. Ver [LICENSE](LICENSE).
