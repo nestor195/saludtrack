@@ -306,6 +306,8 @@
             loadMediciones();
         } else if (tabName === 'admin') {
             loadTiposAdmin();
+        } else if (tabName === 'api') {
+            if (window.ApiKeys) ApiKeys.onTabOpen();
         }
     }
 
@@ -314,7 +316,7 @@
      */
     function handleHashNavigation() {
         const hash = Utils.getUrlHash();
-        if (hash && ['registro', 'historial', 'admin'].includes(hash)) {
+        if (hash && ['registro', 'historial', 'admin', 'api'].includes(hash)) {
             switchTab(hash);
         }
     }
