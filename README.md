@@ -4,6 +4,16 @@ PWA para registrar y seguir mediciones de salud personales: presión arterial, g
 
 **Demo en vivo:** https://nestor195.github.io/saludtrack/
 
+## Capturas
+
+<p align="center">
+  <img src="docs/screenshots/registrar.svg" alt="Pantalla Registrar" width="30%">
+  <img src="docs/screenshots/historial.svg" alt="Pantalla Historial" width="30%">
+  <img src="docs/screenshots/admin.svg" alt="Pantalla Admin" width="30%">
+</p>
+
+Registrar una medición, historial con filtros y administración de tipos de medición.
+
 ## Qué hace
 
 - Login con Google (Firebase Authentication).
