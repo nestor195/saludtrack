@@ -87,8 +87,15 @@ service cloud.firestore {
         allow read, write: if request.auth != null && request.auth.uid == userId;
       }
     }
+
+    // API keys - solo accesibles desde Cloud Functions (nunca desde el cliente)
+    match /api_keys/{keyId} {
+      allow read, write: if false;
+    }
   }
 }
+
+También podés desplegar las reglas y los índices desde el repo con `firebase deploy --only firestore` (ver la sección API del README principal).
 ```
 
 ### Paso 4: Servir la Aplicación
