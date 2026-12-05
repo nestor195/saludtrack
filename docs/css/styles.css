@@ -1344,3 +1344,81 @@ textarea:focus-visible {
     outline: 2px solid var(--primary-color);
     outline-offset: 2px;
 }
+
+/* ========================================
+   API Keys
+   ======================================== */
+
+.api-keys-list {
+    margin-top: 24px;
+}
+
+.api-keys-loading,
+.api-keys-empty {
+    color: var(--text-secondary, #64748b);
+    text-align: center;
+    padding: 16px;
+}
+
+.api-key-revocada {
+    opacity: 0.55;
+}
+
+.api-key-nueva {
+    margin-top: 16px;
+    padding: 16px;
+    border: 1px solid #2563eb;
+    border-radius: 8px;
+    background: #eff6ff;
+}
+
+.api-key-nueva-aviso {
+    margin: 0 0 8px;
+    color: #1e3a8a;
+    font-size: 14px;
+}
+
+.api-key-nueva-fila {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.api-key-nueva-fila .form-input {
+    flex: 1;
+    font-family: monospace;
+    font-size: 13px;
+}
+
+.api-docs {
+    margin-top: 32px;
+}
+
+.api-docs h3 {
+    margin: 0 0 8px;
+}
+
+.api-docs h4 {
+    margin: 20px 0 6px;
+}
+
+.api-docs p {
+    color: var(--text-secondary, #64748b);
+    font-size: 14px;
+}
+
+.api-docs-nota {
+    margin-top: 20px;
+}
+
+.code-block {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 12px 14px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 6px 0 0;
+    white-space: pre;
+}
