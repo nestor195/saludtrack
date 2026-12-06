@@ -1,5 +1,5 @@
 /** Versión de la app: único lugar donde se cambia. */
-window.APP_VERSION = '1.2.0';
+window.APP_VERSION = '1.2.1';
 window.APP_VERSION_DATE = '2026-12-06';
 (function () {
     function init() {
@@ -11,8 +11,7 @@ window.APP_VERSION_DATE = '2026-12-06';
         var dlg = document.getElementById('about-dialog');
         if (btn && dlg) {
             btn.addEventListener('click', function () {
-                var dd = document.getElementById('user-dropdown');
-                if (dd) dd.classList.add('hidden');
+                if (window.closeUserMenu) window.closeUserMenu();
                 if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
             });
             dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
