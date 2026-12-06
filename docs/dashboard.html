@@ -328,6 +328,37 @@
             </section>
         </main>
 
+        <!-- Modal Editar Medición -->
+        <div id="modal-medicion" class="modal hidden">
+            <div class="modal-backdrop"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modal-medicion-title">Editar medición</h3>
+                    <button class="modal-close" aria-label="Cerrar">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+                <form id="medicion-edit-form" class="modal-body">
+                    <div id="edit-valores"></div>
+                    <div class="form-group">
+                        <label for="edit-fecha-hora" class="form-label">Fecha y hora *</label>
+                        <input type="datetime-local" id="edit-fecha-hora" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-observacion" class="form-label">Observación</label>
+                        <textarea id="edit-observacion" class="form-textarea" rows="3" placeholder="Ej: corregí el valor, lo medí después de caminar..."></textarea>
+                    </div>
+                </form>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" id="btn-cancelar-edit">Cancelar</button>
+                    <button type="button" class="btn-primary" id="btn-guardar-edit">Guardar cambios</button>
+                </div>
+            </div>
+        </div>
+
         <!-- Modal Nuevo Tipo -->
         <div id="modal-tipo" class="modal hidden">
             <div class="modal-backdrop"></div>
