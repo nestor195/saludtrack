@@ -1429,3 +1429,8 @@ textarea:focus:not(:focus-visible) {
 .password-login-note { font-size: .85rem; opacity: .75; margin: 0; }
 .link-btn { background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; font-size: .85rem; opacity: .8; }
 #pw-cancel { background: none; border: 0; text-decoration: underline; cursor: pointer; color: inherit; opacity: .8; padding: 6px; }
+
+/* Menú de usuario modal */
+.user-menu-scrim { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 49; }
+.user-menu-scrim.hidden { display: none; }
+body.menu-open { overflow: hidden; }
