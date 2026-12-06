@@ -1422,3 +1422,10 @@ textarea:focus:not(:focus-visible) {
 .dropdown-item small { color: var(--text-muted); margin-left: 4px; }
 
 .splash-version { margin-top: 20px; font-size: 13px; color: rgba(255,255,255,.75); letter-spacing: .5px; }
+
+/* Contraseña opcional */
+.password-login { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.password-login input { padding: 12px 14px; border: 1px solid var(--surface-border); border-radius: 10px; font-size: 1rem; background: var(--surface-color, #fff); color: var(--text-color, inherit); }
+.password-login-note { font-size: .85rem; opacity: .75; margin: 0; }
+.link-btn { background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; font-size: .85rem; opacity: .8; }
+#pw-cancel { background: none; border: 0; text-decoration: underline; cursor: pointer; color: inherit; opacity: .8; padding: 6px; }
