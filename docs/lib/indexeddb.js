@@ -126,6 +126,27 @@ const IndexedDBManager = (function() {
     }
 
     /**
+     * Actualiza campos de un registro de la cola (op_id, contador de fallos, etc.)
+     */
+    async function updatePendingMedicion(id, fields) {
+        const database = await getDB();
+        return new Promise((resolve, reject) => {
+            const transaction = database.transaction([STORES.MEDICIONES], 'readwrite');
+            const store = transaction.objectStore(STORES.MEDICIONES);
+            const getRequest = store.get(id);
+            getRequest.onsuccess = () => {
+                const data = getRequest.result;
+                if (!data) { resolve(null); return; }
+                Object.assign(data, fields);
+                const putRequest = store.put(data);
+                putRequest.onsuccess = () => resolve(data);
+                putRequest.onerror = () => reject(putRequest.error);
+            };
+            getRequest.onerror = () => reject(getRequest.error);
+        });
+    }
+
+    /**
      * Marca una medición como sincronizada
      */
     async function markMedicionSynced(id) {
@@ -278,6 +299,7 @@ const IndexedDBManager = (function() {
         savePendingMedicion,
         getPendingMediciones,
         markMedicionSynced,
+        updatePendingMedicion,
         deletePendingMedicion,
         cacheTipos,
         getCachedTipos,
