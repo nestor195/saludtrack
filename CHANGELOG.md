@@ -1,5 +1,9 @@
 # Cambios
 
+## v1.2.1 (2026-12-06)
+- El menú de la cuenta ahora es modal: con el menú abierto no se puede tocar nada de atrás (se cierra con Escape o tocando afuera).
+- Solo el dueño puede ver y usar la administración de tipos de medición; los demás usuarios solo los ven.
+
 ## v1.2.0 (2026-12-06)
 - Quien ya entró con Google puede crear una contraseña y luego ingresar con mail y contraseña.
 - No hay registro con mail y contraseña: solo se puede si ya existe la cuenta de Google.
