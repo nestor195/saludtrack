@@ -127,6 +127,7 @@
         // User menu
         elements.userMenuBtn?.addEventListener('click', toggleUserDropdown);
         document.addEventListener('click', handleOutsideClick);
+        document.addEventListener('keydown', handleMenuKeydown);
         elements.logoutBtn?.addEventListener('click', handleLogout);
         elements.adminBtn.addEventListener('click', () => {
             switchTab('admin');
@@ -228,7 +229,9 @@
         }
         
         // Inicializar tipos predefinidos si es necesario
-        await Firestore.initializeDefaultTipos();
+        if (Auth.isAdmin()) {
+            await Firestore.initializeDefaultTipos();
+        }
         await loadTiposMedicion();
     }
 
@@ -258,7 +261,62 @@
      */
     function toggleUserDropdown(e) {
         e.stopPropagation();
-        elements.userDropdown.classList.toggle('hidden');
+        if (elements.userDropdown.classList.contains('hidden')) openUserDropdown();
+        else closeUserDropdown();
+    }
+
+    /**
+     * Abre el menú de usuario como modal: nada de atrás se puede tocar
+     */
+    function openUserDropdown() {
+        var dd = elements.userDropdown;
+        if (!dd) return;
+        dd.classList.remove('hidden');
+        dd.setAttribute('role', 'dialog');
+        dd.setAttribute('aria-modal', 'true');
+        elements.userMenuBtn?.setAttribute('aria-expanded', 'true');
+        var scrim = document.getElementById('user-menu-scrim');
+        if (!scrim) {
+            scrim = document.createElement('div');
+            scrim.id = 'user-menu-scrim';
+            scrim.className = 'user-menu-scrim';
+            document.body.appendChild(scrim);
+        }
+        scrim.classList.remove('hidden');
+        // Inertiza todo lo que no sea el menú (y sus ancestros)
+        var keep = elements.userMenuBtn ? elements.userMenuBtn.parentElement : dd.parentElement;
+        var node = dd;
+        while (node && node !== document.body) {
+            var parent = node.parentElement;
+            if (parent) {
+                Array.prototype.forEach.call(parent.children, function (sib) {
+                    if (sib !== node && sib !== scrim && sib.tagName !== 'SCRIPT' && !sib.hasAttribute('inert')) {
+                        sib.setAttribute('inert', '');
+                        sib.setAttribute('data-menu-inert', '');
+                    }
+                });
+            }
+            node = parent;
+        }
+        document.body.classList.add('menu-open');
+        var first = dd.querySelector('button:not(.hidden)');
+        if (first) first.focus();
+    }
+
+    window.closeUserMenu = function () { closeUserDropdown(); };
+
+    function closeUserDropdown() {
+        var dd = elements.userDropdown;
+        if (!dd || dd.classList.contains('hidden')) return;
+        dd.classList.add('hidden');
+        elements.userMenuBtn?.setAttribute('aria-expanded', 'false');
+        document.querySelectorAll('[data-menu-inert]').forEach(function (el) {
+            el.removeAttribute('inert');
+            el.removeAttribute('data-menu-inert');
+        });
+        document.getElementById('user-menu-scrim')?.classList.add('hidden');
+        document.body.classList.remove('menu-open');
+        elements.userMenuBtn?.focus();
     }
 
     /**
@@ -266,7 +324,22 @@
      */
     function handleOutsideClick(e) {
         if (!elements.userMenuBtn?.contains(e.target) && !elements.userDropdown?.contains(e.target)) {
-            elements.userDropdown?.classList.add('hidden');
+            closeUserDropdown();
+        }
+    }
+
+    /**
+     * Escape cierra el menú; Tab queda dentro del menú
+     */
+    function handleMenuKeydown(e) {
+        if (elements.userDropdown?.classList.contains('hidden')) return;
+        if (e.key === 'Escape') { e.preventDefault(); closeUserDropdown(); return; }
+        if (e.key === 'Tab') {
+            var items = Array.prototype.slice.call(elements.userDropdown.querySelectorAll('button:not(.hidden)'));
+            if (!items.length) return;
+            var i = items.indexOf(document.activeElement);
+            e.preventDefault();
+            items[(i + (e.shiftKey ? -1 : 1) + items.length) % items.length].focus();
         }
     }
 
@@ -281,6 +354,7 @@
      * Cambia de pestaña
      */
     function switchTab(tabName) {
+        if (tabName === 'admin' && !Auth.isAdmin()) tabName = 'registro';
         state.currentTab = tabName;
         
         // Actualizar tabs
