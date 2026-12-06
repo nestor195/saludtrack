@@ -350,13 +350,14 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+    min-height: 100dvh;
     background: var(--bg-secondary);
 }
 
 .app-container {
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
+    flex: 1 0 auto;
 }
 
 .app-header {
@@ -1434,3 +1435,46 @@ textarea:focus:not(:focus-visible) {
 .user-menu-scrim { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 49; }
 .user-menu-scrim.hidden { display: none; }
 body.menu-open { overflow: hidden; }
+
+/* Diálogos centrados en la página */
+.about-dialog { margin: auto; }
+.dialog-message { white-space: pre-line; line-height: 1.5; }
+/* Filtros minimalistas */
+.filters-container.filters-min {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    margin-bottom: 12px;
+    background: none;
+    border: 0;
+    box-shadow: none;
+}
+.filters-min .filter-tipo { flex: 1 1 100%; width: auto; padding: 7px 10px; font-size: var(--font-size-sm); border-radius: 999px; }
+.filters-min .filter-date {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 10px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--surface-border);
+    border-radius: 999px;
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+}
+.filters-min .filter-date span { text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
+.filters-min .filter-date input { flex: 1; min-width: 0; padding: 7px 0; background: transparent; border: 0; box-shadow: none; font-size: var(--font-size-sm); color: var(--text-primary); }
+.filter-clear { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; background: var(--bg-tertiary); border: 1px solid var(--surface-border); border-radius: 50%; color: var(--text-secondary); cursor: pointer; }
+@media (min-width: 640px) {
+    .filters-min .filter-tipo { flex: 0 1 220px; }
+    .filters-min .filter-date { flex: 0 1 190px; }
+}
+
+@media (max-width: 420px) {
+    .filters-min .filter-date { padding: 0 8px; gap: 4px; }
+    .filters-min .filter-date span { font-size: 10px; }
+    .filters-min .filter-date input { font-size: 12px; }
+}
