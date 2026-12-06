@@ -102,6 +102,64 @@ const Utils = (function() {
     }
 
     /**
+     * Diálogo modal propio (reemplaza alert/confirm). Devuelve una promesa:
+     * alert -> resuelve al cerrar; confirm -> resuelve true/false.
+     */
+    function dialog(message, opts) {
+        opts = opts || {};
+        return new Promise(function (resolve) {
+            var prev = document.activeElement;
+            var root = document.createElement('div');
+            root.className = 'modal';
+            root.setAttribute('role', opts.confirm ? 'alertdialog' : 'dialog');
+            root.setAttribute('aria-modal', 'true');
+            var title = opts.title || (opts.confirm ? 'Confirmar' : 'Aviso');
+            root.innerHTML =
+                '<div class="modal-backdrop"></div>' +
+                '<div class="modal-content modal-small">' +
+                '<div class="modal-header"><h3></h3></div>' +
+                '<div class="modal-body"><p class="dialog-message"></p></div>' +
+                '<div class="modal-footer"></div></div>';
+            root.querySelector('h3').textContent = title;
+            root.querySelector('.dialog-message').textContent = message;
+            var footer = root.querySelector('.modal-footer');
+            var done = false;
+            function finish(val) {
+                if (done) return;
+                done = true;
+                document.removeEventListener('keydown', onKey, true);
+                root.remove();
+                if (prev && prev.focus) { try { prev.focus(); } catch (e) {} }
+                resolve(val);
+            }
+            function mkBtn(text, cls, val) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.className = cls;
+                b.textContent = text;
+                b.addEventListener('click', function () { finish(val); });
+                footer.appendChild(b);
+                return b;
+            }
+            if (opts.confirm) mkBtn(opts.cancelText || 'Cancelar', 'btn-secondary', false);
+            var ok = mkBtn(opts.okText || 'Aceptar', opts.danger ? 'btn-danger' : 'btn-primary', true);
+            function onKey(e) {
+                if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(opts.confirm ? false : true); }
+            }
+            document.addEventListener('keydown', onKey, true);
+            root.querySelector('.modal-backdrop').addEventListener('click', function () { finish(opts.confirm ? false : true); });
+            document.body.appendChild(root);
+            ok.focus();
+        });
+    }
+
+    function showAlert(message, opts) { return dialog(message, opts); }
+
+    function confirmDialog(message, opts) {
+        return dialog(message, Object.assign({ confirm: true }, opts || {}));
+    }
+
+    /**
      * Escapa HTML para prevenir XSS
      */
     function escapeHtml(text) {
@@ -360,6 +418,8 @@ const Utils = (function() {
         getDateDaysAgo,
         toISOString,
         showToast,
+        showAlert,
+        confirmDialog,
         escapeHtml,
         showSyncIndicator,
         showOfflineIndicator,
