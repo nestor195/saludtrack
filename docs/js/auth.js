@@ -5,6 +5,7 @@
  */
 
 const Auth = (function() {
+    const ADMIN_EMAIL = 'nestor195.nt@gmail.com';
     let currentUser = null;
     let authStateListeners = [];
 
@@ -168,12 +169,10 @@ const Auth = (function() {
      * Puedes personalizar esto según tus necesidades
      */
     function isAdmin() {
-        // Implementar lógica de admin según tus necesidades
-        // Por ejemplo, verificar un claim personalizado:
-        // return currentUser?.getIdTokenResult().then(idTokenResult => idTokenResult.claims.admin);
-        
-        // Por ahora, retornamos true para usuarios autenticados
-        return isAuthenticated();
+        // Solo el dueño puede editar los tipos de medición (las reglas de Firestore lo imponen igual)
+        var u = currentUser || (window.firebase && firebase.auth().currentUser);
+        return !!(u && u.email && u.emailVerified &&
+            u.email.toLowerCase() === ADMIN_EMAIL);
     }
 
     /**
