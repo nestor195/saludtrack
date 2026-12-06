@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.4.2 (2026-12-06)
+- Corrección: en el celular, el pie de versión y el espacio de la barra inferior sumaban unos 40 px de scroll de más en Registrar. Ahora el espacio para la barra va al final del contenido y el pie se oculta en pantallas chicas (la versión sigue en Acerca de).
+
 ## v1.4.1 (2026-12-06)
 - Corrección: la altura mínima de la página usaba 100vh, que en el celular (Chrome/Safari con la barra de direcciones visible) es más alto que la pantalla y activaba un scroll innecesario en todas las páginas; ahora usa 100dvh, la altura real visible.
 - Registrar: tarjeta de carga rápida un poco más compacta para que el formulario entre sin scroll.
