@@ -16,14 +16,14 @@
     .user-name { display: none; }
     .user-menu-btn { padding: 5px; }
     .medicion-valores { flex-direction: column; gap: 14px; }
-    .filters-container { flex-direction: column; align-items: stretch; }
-    .filter-group { min-width: 100%; }
+    .filters-container:not(.filters-min) { flex-direction: column; align-items: stretch; }
     .modal-content { max-width: 100%; margin: 10px; }
 }
 
 /* Móvil: navegación inferior fija */
 @media (max-width: 640px) {
-    .main-content { padding-bottom: 110px; }
+    .main-content { padding-bottom: 16px; }
+    .app-footer { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 
     .main-nav {
         position: fixed;
@@ -73,7 +73,7 @@
     .app-header { padding: 10px 16px; }
     .app-title { font-size: var(--font-size-lg); }
 
-    .main-content { padding: 18px 16px 110px; }
+    .main-content { padding: 18px 16px 16px; }
     .section-header { margin-bottom: 16px; }
 
     .medicion-form { padding: 18px; }
