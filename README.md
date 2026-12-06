@@ -6,10 +6,10 @@ PWA para registrar y seguir mediciones de salud personales: presión arterial, g
 
 ## Capturas
 
-<p align="center">
-  <img src="docs/screenshots/registrar.svg" alt="Pantalla Registrar" width="30%">
-  <img src="docs/screenshots/historial.svg" alt="Pantalla Historial" width="30%">
-  <img src="docs/screenshots/admin.svg" alt="Pantalla Admin" width="30%">
+<p align='center'>
+  <img src='docs/screenshots/registrar.svg' alt='Pantalla Registrar' width='30%'>
+  <img src='docs/screenshots/historial.svg' alt='Pantalla Historial' width='30%'>
+  <img src='docs/screenshots/admin.svg' alt='Pantalla Admin' width='30%'>
 </p>
 
 Registrar una medición, historial con filtros y administración de tipos de medición.
@@ -19,8 +19,30 @@ Registrar una medición, historial con filtros y administración de tipos de med
 - Login con Google (Firebase Authentication).
 - Registro de mediciones con formulario que cambia según el tipo (presión con sistólica y diastólica, glucosa, peso) y observaciones opcionales.
 - Historial en lista y en gráficos (Chart.js), con filtros por tipo y rango de fechas.
+- Colores según rangos de referencia: cada medición lleva borde y etiqueta de color (normal, atención, fuera de rango).
+- Exportar a Excel (.xlsx) y a PDF lo que está filtrado en pantalla.
+- Diseño renovado con modo claro y modo oscuro (sigue el tema del sistema y se puede cambiar con el botón del encabezado).
 - Funciona offline: guarda en IndexedDB y sincroniza con Firestore al recuperar la conexión.
 - Instalable en el celular o la computadora como app (manifest y service worker).
+
+## Rangos de referencia
+
+Los colores usan criterios generales para adultos. Son orientativos y no reemplazan la opinión del médico. La app no sabe si te mediste en ayunas.
+
+| Medición | Normal | Atención | Fuera de rango |
+| --- | --- | --- | --- |
+| Presión arterial | menor a 120/80 | desde 120/80 | desde 140/90, o menor a 90/60 |
+| Glucosa (mg/dL) | 70 a 99 | 100 a 125 | desde 126, o menor a 70 |
+| Peso | sin color | sin color | sin color |
+
+## Exportar
+
+Arriba de la lista del historial hay dos botones:
+
+- **Excel:** genera un `.xlsx` con [ExcelJS](https://github.com/exceljs/exceljs). Trae encabezado fijo, autofiltro, fechas y valores como datos reales de Excel, y una columna Estado con el color del rango.
+- **PDF:** genera un PDF con la lista filtrada.
+
+ExcelJS se carga desde jsDelivr la primera vez que tocás Excel, así que ese primer uso necesita internet. Después el navegador lo guarda. El resto de la app funciona sin conexión.
 
 ## Tecnologías
 
@@ -28,6 +50,7 @@ Registrar una medición, historial con filtros y administración de tipos de med
 - Firebase: Authentication y Firestore
 - IndexedDB y Service Worker
 - Chart.js
+- ExcelJS (exportar a Excel)
 
 ## Estructura
 
@@ -41,7 +64,7 @@ docs/
 ├── service-worker.js
 ├── offline.html
 ├── css/
-├── js/                 # auth, firestore, sync, dashboard, utilidades
+├── js/                 # auth, firestore, sync, dashboard, extras (rangos y exportar), utilidades
 ├── lib/indexeddb.js
 └── assets/icons/
 ```
