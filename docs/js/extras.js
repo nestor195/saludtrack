@@ -48,6 +48,12 @@
             const e = evaluar(med, tipo);
             if (!e) return;
             hayRango = true;
+            if (med.pulso) {
+                const pb = document.createElement('span');
+                pb.className = 'pulso-badge';
+                pb.textContent = 'Pulso ' + med.pulso;
+                (card.querySelector('.medicion-valores') || card).insertAdjacentElement('afterend', pb);
+            }
             card.classList.add('estado-card-' + e.nivel);
             const b = document.createElement('span');
             b.className = 'estado-badge estado-' + e.nivel;
@@ -77,6 +83,7 @@
                 tipo: med.medicion_nombre || tipo?.nombre || '',
                 valor: dos ? med.valor + '/' + med.valor2 : String(med.valor),
                 unidad: tipo?.unidad || '',
+                pulso: med.pulso ? String(med.pulso) : '',
                 estado: e ? e.texto : '',
                 obs: med.medicion_observacion || ''
             };
@@ -122,6 +129,7 @@
             { header: 'Tipo', key: 'tipo', width: 20 },
             { header: 'Valor', key: 'valor', width: 12 },
             { header: 'Unidad', key: 'unidad', width: 10 },
+            { header: 'Pulso (lpm)', key: 'pulso', width: 12 },
             { header: 'Estado', key: 'estado', width: 16 },
             { header: 'Observación', key: 'obs', width: 40 }
         ];
@@ -141,9 +149,11 @@
                 // Un solo valor: número real (se puede graficar). Presión: texto "120/80".
                 valor: dos ? med.valor + '/' + med.valor2 : (isFinite(num) ? num : String(med.valor ?? '')),
                 unidad: tipo?.unidad || '',
+                pulso: med.pulso ? Number(med.pulso) : null,
                 estado: e ? e.texto : '',
                 obs: med.medicion_observacion || ''
             });
+            row.getCell('pulso').alignment = { horizontal: 'right' };
             row.getCell('valor').alignment = { horizontal: 'right' };
             row.getCell('obs').alignment = { wrapText: true, vertical: 'top' };
             if (e) {
@@ -152,7 +162,7 @@
                 c.font = { bold: true, color: { argb: FONT[e.nivel] } };
             }
         });
-        ws.autoFilter = { from: 'A1', to: 'F' + (items.length + 1) };
+        ws.autoFilter = { from: 'A1', to: 'G' + (items.length + 1) };
 
         const buf = await wb.xlsx.writeBuffer();
         const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
@@ -174,14 +184,14 @@
         if (!rows.length) return alert('No hay mediciones para exportar.');
         const color = { Normal: '#047857', Elevada: '#b45309', Alta: '#b91c1c', Baja: '#b91c1c' };
         const body = rows.map(r => '<tr><td>' + esc(r.fecha) + '</td><td>' + esc(r.tipo) + '</td><td><b>' + esc(r.valor) +
-            '</b> ' + esc(r.unidad) + '</td><td style="color:' + (color[r.estado] || '#333') + ';font-weight:600">' +
+            '</b> ' + esc(r.unidad) + '</td><td>' + esc(r.pulso) + '</td><td style="color:' + (color[r.estado] || '#333') + ';font-weight:600">' +
             esc(r.estado) + '</td><td>' + esc(r.obs) + '</td></tr>').join('');
         const html = '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>SaludTrack - Mediciones</title><style>' +
             'body{font-family:Arial,sans-serif;margin:24px;color:#111}h1{font-size:20px;margin:0 0 4px}p{color:#555;font-size:12px;margin:0 0 14px}' +
             'table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #ccc;padding:6px 8px;text-align:left}th{background:#eef0f7}' +
             'tr{page-break-inside:avoid}</style></head><body><h1>SaludTrack - Mediciones</h1><p>Generado el ' +
             esc(new Date().toLocaleDateString('es-AR')) + '. Estados orientativos, no reemplazan la opinión médica.</p>' +
-            '<table><thead><tr><th>Fecha</th><th>Tipo</th><th>Valor</th><th>Estado</th><th>Observación</th></tr></thead><tbody>' +
+            '<table><thead><tr><th>Fecha</th><th>Tipo</th><th>Valor</th><th>Pulso</th><th>Estado</th><th>Observación</th></tr></thead><tbody>' +
             body + '</tbody></table></body></html>';
         const w = window.open('', '_blank');
         if (!w) return alert('El navegador bloqueó la ventana. Permití ventanas emergentes para exportar el PDF.');
