@@ -1,5 +1,9 @@
 # Cambios
 
+## v1.3.0 (2026-12-06)
+- Se pueden editar las mediciones (valores, fecha y hora) y cargar una observación al editar.
+- Corrección: el botón de eliminar medición no respondía; ahora funciona (pide confirmación).
+
 ## v1.2.2 (2026-12-06)
 - Corrección: el dueño se identifica por su cuenta (uid), no por mail verificado, así que Admin también aparece al entrar con mail y contraseña.
 
