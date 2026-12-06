@@ -73,7 +73,7 @@
         }
         firebase.auth().onAuthStateChanged(refresh);
         btn.addEventListener('click', function () {
-            var dd = $('user-dropdown'); if (dd) dd.classList.add('hidden');
+            if (window.closeUserMenu) window.closeUserMenu();
             $('pw-new').value = ''; $('pw-new2').value = '';
             if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
         });
