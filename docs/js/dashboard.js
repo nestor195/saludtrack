@@ -143,6 +143,17 @@
         elements.tipoMedicionSelect?.addEventListener('change', handleTipoMedicionChange);
         elements.medicionForm?.addEventListener('submit', handleMedicionSubmit);
         
+        // Editar / eliminar mediciones (delegación: la lista se vuelve a dibujar)
+        elements.medicionesList?.addEventListener('click', (e) => {
+            const delBtn = e.target.closest('[data-delete-id]');
+            if (delBtn) { deleteMedicion(delBtn.getAttribute('data-delete-id')); return; }
+            const editBtn = e.target.closest('[data-edit-id]');
+            if (editBtn) { openEditMedicion(editBtn.getAttribute('data-edit-id')); }
+        });
+        document.getElementById('btn-guardar-edit')?.addEventListener('click', handleGuardarEdicion);
+        document.getElementById('btn-cancelar-edit')?.addEventListener('click', () => closeModal('modal-medicion'));
+        document.getElementById('medicion-edit-form')?.addEventListener('submit', (e) => { e.preventDefault(); handleGuardarEdicion(); });
+        
         // Set default date/time
         if (elements.fechaHoraInput) {
             elements.fechaHoraInput.value = Utils.formatDateTimeLocal();
@@ -584,11 +595,7 @@
             elements.medicionesList.innerHTML = '';
             elements.emptyState?.classList.remove('hidden');
             elements.chartEmpty?.classList.remove('hidden');
-            elements.medicionesList.querySelectorAll('[data-delete-id]').forEach(btn => {
-            btn.addEventListener('click', () => deleteMedicion(btn.getAttribute('data-delete-id')));
-        });
-        
-        document.dispatchEvent(new CustomEvent('saludtrack:mediciones', { detail: { mediciones: state.mediciones, tipos: state.tiposMedicion } }));
+            document.dispatchEvent(new CustomEvent('saludtrack:mediciones', { detail: { mediciones: state.mediciones, tipos: state.tiposMedicion } }));
             return;
         }
         
@@ -631,7 +638,13 @@
                         <p class="medicion-observacion">${Utils.escapeHtml(med.medicion_observacion)}</p>
                     ` : ''}
                     <div class="medicion-actions">
-                        <button class="btn-icon-sm delete" data-delete-id="${Utils.escapeHtml(String(med.id))}" title="Eliminar">
+                        <button class="btn-icon-sm edit" data-edit-id="${Utils.escapeHtml(String(med.id))}" title="Editar" aria-label="Editar medición">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 20h9"/>
+                                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+                            </svg>
+                        </button>
+                        <button class="btn-icon-sm delete" aria-label="Eliminar medición" data-delete-id="${Utils.escapeHtml(String(med.id))}" title="Eliminar">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <polyline points="3 6 5 6 21 6"/>
                                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -647,6 +660,92 @@
         // Actualizar gráfico si está visible
         if (state.currentView === 'grafico') {
             updateChart();
+        }
+    }
+
+    /**
+     * Abre el modal para editar una medición
+     */
+    let editingId = null;
+    function openEditMedicion(id) {
+        const med = state.mediciones.find(m => String(m.id) === String(id));
+        if (!med) return;
+        const tipo = state.tiposMedicion.find(t => t.id === med.medicion_id);
+        editingId = med.id;
+        
+        const unidad = Utils.escapeHtml(tipo?.unidad || '');
+        const val = (v) => Utils.escapeHtml(String(v ?? ''));
+        const dos = !!(tipo?.requiere_dos_valores) || (med.valor2 !== null && med.valor2 !== undefined);
+        document.getElementById('modal-medicion-title').textContent = 'Editar ' + (med.medicion_nombre || 'medición');
+        document.getElementById('edit-valores').innerHTML = dos ? `
+            <div class="form-group">
+                <label class="form-label" for="edit-valor">Valor Sistólico *</label>
+                <div class="valor-input-group">
+                    <input type="number" id="edit-valor" class="form-input" required min="60" max="250" step="any" value="${val(med.valor)}">
+                    <span class="valor-unidad">${unidad}</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="edit-valor2">Valor Diastólico *</label>
+                <div class="valor-input-group">
+                    <input type="number" id="edit-valor2" class="form-input" required min="40" max="150" step="any" value="${val(med.valor2)}">
+                    <span class="valor-unidad">${unidad}</span>
+                </div>
+            </div>` : `
+            <div class="form-group">
+                <label class="form-label" for="edit-valor">Valor *</label>
+                <div class="valor-input-group">
+                    <input type="number" id="edit-valor" class="form-input" required step="0.1" value="${val(med.valor)}">
+                    <span class="valor-unidad">${unidad}</span>
+                </div>
+            </div>`;
+        document.getElementById('edit-fecha-hora').value = Utils.formatDateTimeLocal(med.fechayhora);
+        document.getElementById('edit-observacion').value = med.medicion_observacion || '';
+        document.getElementById('modal-medicion').classList.remove('hidden');
+    }
+
+    /**
+     * Guarda los cambios de la medición editada
+     */
+    let savingEdit = false;
+    async function handleGuardarEdicion() {
+        if (savingEdit || editingId === null) return;
+        const med = state.mediciones.find(m => String(m.id) === String(editingId));
+        if (!med) return;
+        const tipo = state.tiposMedicion.find(t => t.id === med.medicion_id);
+        const dos = !!(tipo?.requiere_dos_valores) || (med.valor2 !== null && med.valor2 !== undefined);
+        
+        const v1 = dos ? Utils.validateNumber(document.getElementById('edit-valor').value, 60, 250)
+                       : Utils.validateNumber(document.getElementById('edit-valor').value);
+        if (!v1.valid) { Utils.showToast(v1.error, 'error'); return; }
+        let v2 = null;
+        if (dos) {
+            const r = Utils.validateNumber(document.getElementById('edit-valor2').value, 40, 150);
+            if (!r.valid) { Utils.showToast(r.error, 'error'); return; }
+            v2 = r.value;
+        }
+        const fechaVal = document.getElementById('edit-fecha-hora').value;
+        const fecha = new Date(fechaVal);
+        if (!fechaVal || isNaN(fecha.getTime())) { Utils.showToast('Fecha y hora inválidas', 'error'); return; }
+        
+        savingEdit = true;
+        const btn = document.getElementById('btn-guardar-edit');
+        if (btn) btn.disabled = true;
+        try {
+            const result = await Firestore.updateMedicion(editingId, {
+                valor: v1.value,
+                valor2: v2,
+                fechayhora: fecha.toISOString(),
+                medicion_observacion: document.getElementById('edit-observacion').value.trim()
+            });
+            if (result.success) {
+                closeModal('modal-medicion');
+                editingId = null;
+                await loadMediciones();
+            }
+        } finally {
+            savingEdit = false;
+            if (btn) btn.disabled = false;
         }
     }
 
