@@ -4,8 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Aplicación PWA para registro y seguimiento de mediciones de salud">
-    <meta name="theme-color" content="#2563eb">
-    
+    <meta name="theme-color" content="#4f46e5">
+
+    <!-- Tema inicial (evita parpadeo) -->
+    <script>(function(){try{var t=localStorage.getItem('saludtrack-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+
+    <!-- Tipografía -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <!-- PWA Meta Tags -->
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -128,6 +136,7 @@
     <script src="js/auth.js"></script>
     <script src="js/firestore.js"></script>
     <script src="js/sync.js"></script>
+    <script src="js/theme.js"></script>
     <script src="js/app.js"></script>
     
     <!-- Service Worker Registration -->
