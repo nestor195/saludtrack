@@ -219,26 +219,18 @@
                 </div>
                 
                 <!-- Filtros -->
-                <div class="filters-container">
-                    <div class="filter-group">
-                        <label for="filtro-tipo">Tipo</label>
-                        <select id="filtro-tipo" class="form-select">
-                            <option value="">Todos</option>
-                        </select>
-                    </div>
-                    <div class="filter-group">
-                        <label for="filtro-fecha-inicio">Desde</label>
-                        <input type="date" id="filtro-fecha-inicio" class="form-input">
-                    </div>
-                    <div class="filter-group">
-                        <label for="filtro-fecha-fin">Hasta</label>
-                        <input type="date" id="filtro-fecha-fin" class="form-input">
-                    </div>
-                    <button id="btn-filtrar" class="btn-secondary">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
-                        </svg>
-                        Filtrar
+                <div class="filters-container filters-min">
+                    <select id="filtro-tipo" class="form-select filter-tipo" aria-label="Tipo de medición">
+                        <option value="">Todos los tipos</option>
+                    </select>
+                    <label class="filter-date"><span>Desde</span>
+                        <input type="date" id="filtro-fecha-inicio" class="form-input" aria-label="Desde">
+                    </label>
+                    <label class="filter-date"><span>Hasta</span>
+                        <input type="date" id="filtro-fecha-fin" class="form-input" aria-label="Hasta">
+                    </label>
+                    <button type="button" id="btn-limpiar-filtros" class="filter-clear hidden" aria-label="Quitar filtros" title="Quitar filtros">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                     </button>
                 </div>
                 
