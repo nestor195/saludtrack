@@ -12,7 +12,7 @@
         return !!user && (user.providerData || []).some(function (p) { return p.providerId === id; });
     }
     function toast(msg, type) {
-        if (window.Utils && Utils.showToast) Utils.showToast(msg, type || 'error'); else alert(msg);
+        if (window.Utils && Utils.showToast) Utils.showToast(msg, type || 'error');
     }
     function $(id) { return document.getElementById(id); }
 
