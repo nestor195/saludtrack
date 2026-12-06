@@ -76,8 +76,7 @@ service cloud.firestore {
     match /tipos_medicion/{document=**} {
       allow read: if request.auth != null;
       allow write: if request.auth != null
-        && request.auth.token.email == 'nestor195.nt@gmail.com'
-        && request.auth.token.email_verified == true;
+        && request.auth.uid == 'CXZpfm1b5MhuLlvCmhZtQ9OauhZ2';
     }
     
     // Usuarios - solo pueden acceder a su propio documento
