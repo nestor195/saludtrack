@@ -115,10 +115,10 @@
             const tipo = current.tipos.find(t => t.id === med.medicion_id);
             return { med, tipo, e: evaluar(med, tipo) };
         });
-        if (!items.length) return alert('No hay mediciones para exportar.');
+        if (!items.length) return Utils.showAlert('No hay mediciones para exportar.');
         let ExcelJS;
         try { ExcelJS = await cargarExcelJs(); }
-        catch (err) { return alert('No se pudo preparar el Excel. Revisá tu conexión e intentá de nuevo.'); }
+        catch (err) { return Utils.showAlert('No se pudo preparar el Excel. Revisá tu conexión e intentá de nuevo.'); }
 
         const wb = new ExcelJS.Workbook();
         wb.creator = 'SaludTrack';
@@ -181,7 +181,7 @@
 
     function exportPdf() {
         const rows = filas();
-        if (!rows.length) return alert('No hay mediciones para exportar.');
+        if (!rows.length) return Utils.showAlert('No hay mediciones para exportar.');
         const color = { Normal: '#047857', Elevada: '#b45309', Alta: '#b91c1c', Baja: '#b91c1c' };
         const body = rows.map(r => '<tr><td>' + esc(r.fecha) + '</td><td>' + esc(r.tipo) + '</td><td><b>' + esc(r.valor) +
             '</b> ' + esc(r.unidad) + '</td><td>' + esc(r.pulso) + '</td><td style="color:' + (color[r.estado] || '#333') + ';font-weight:600">' +
@@ -194,7 +194,7 @@
             '<table><thead><tr><th>Fecha</th><th>Tipo</th><th>Valor</th><th>Pulso</th><th>Estado</th><th>Observación</th></tr></thead><tbody>' +
             body + '</tbody></table></body></html>';
         const w = window.open('', '_blank');
-        if (!w) return alert('El navegador bloqueó la ventana. Permití ventanas emergentes para exportar el PDF.');
+        if (!w) return Utils.showAlert('El navegador bloqueó la ventana. Permití ventanas emergentes para exportar el PDF.');
         w.document.open();
         w.document.write(html);
         w.document.close();
