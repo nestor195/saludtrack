@@ -1,5 +1,9 @@
 # Cambios
 
+## v1.4.1 (2026-12-06)
+- Corrección: la altura mínima de la página usaba 100vh, que en el celular (Chrome/Safari con la barra de direcciones visible) es más alto que la pantalla y activaba un scroll innecesario en todas las páginas; ahora usa 100dvh, la altura real visible.
+- Registrar: tarjeta de carga rápida un poco más compacta para que el formulario entre sin scroll.
+
 ## v1.4.0 (2026-12-06)
 - Los avisos (alert) y la confirmación de borrar ahora son modales de la app, no cuadros del navegador.
 - Todos los modales quedan centrados en la página (incluidos Acerca de y Contraseña; el menú de la cuenta queda donde estaba).
