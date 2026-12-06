@@ -1412,3 +1412,13 @@ textarea:focus:not(:focus-visible) {
 .medicion-card.estado-card-warn { border-left: 4px solid #f59e0b; }
 .medicion-card.estado-card-alert { border-left: 4px solid #ef4444; }
 .ranges-note { font-size: 0.78rem; color: var(--text-muted); margin: 0 0 14px; }
+
+/* Versión / Acerca de */
+.app-footer { text-align: center; padding: 16px; font-size: 12px; color: var(--text-muted); }
+.about-dialog { border: 1px solid var(--surface-border); border-radius: 16px; padding: 24px; max-width: 360px; background: var(--surface-color, #fff); color: var(--text-color, inherit); }
+.about-dialog::backdrop { background: rgba(0,0,0,.5); }
+.about-dialog h2 { margin: 0 0 12px; }
+.about-meta { font-size: 13px; color: var(--text-muted); }
+.dropdown-item small { color: var(--text-muted); margin-left: 4px; }
+
+.splash-version { margin-top: 20px; font-size: 13px; color: rgba(255,255,255,.75); letter-spacing: .5px; }
