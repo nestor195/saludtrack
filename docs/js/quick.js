@@ -143,9 +143,11 @@
         };
         if (pulso !== null) med.pulso = pulso;
         const btn = $('#q-save'); btn.disabled = true;
-        const r = await Firestore.saveMedicion(med);
-        btn.disabled = false;
-        if (!r.success) { err.textContent = 'No se pudo guardar. Probá de nuevo.'; return; }
+        let r;
+        try { r = await Firestore.saveMedicion(med); }
+        catch (e) { console.error(e); r = { success: false, message: 'Error inesperado.' }; }
+        finally { btn.disabled = false; }
+        if (!r.success) { err.textContent = (r.message || 'No se pudo guardar.') + ' Probá de nuevo.'; return; }
         mostrarResultado(med, t, r);
         document.getElementById('btn-filtrar')?.click();
     }
@@ -154,12 +156,13 @@
         const e = window.SaludExtras?.evaluar(med, tipo);
         const txt = tipo.requiere_dos_valores ? med.valor + '/' + med.valor2 + (med.pulso ? ' · pulso ' + med.pulso : '') : med.valor + ' mg/dL';
         const box = $('#q-result');
-        box.innerHTML = '<div class="quick-result ' + (e ? 'estado-card-' + e.nivel : '') + '"><span>Guardado: ' + txt +
-            (e ? ' · ' + e.texto : '') + '</span>' + (r.id ? '<button type="button" id="q-undo">Deshacer</button>' : '') + '</div>';
+        const cola = !!r.queued;
+        box.innerHTML = '<div class="quick-result ' + (e ? 'estado-card-' + e.nivel : '') + '"><span>' + (cola ? 'EN COLA (sin conexión, se sube sola): ' : 'Guardado: ') + txt +
+            (e ? ' · ' + e.texto : '') + '</span>' + (r.id && !r.queued ? '<button type="button" id="q-undo">Deshacer</button>' : '') + '</div>';
         ['#q-sys', '#q-dia', '#q-pul', '#q-val'].forEach(x => { const el = $(x); if (el) el.value = ''; });
-        lastSaved = r.id || null;
+        lastSaved = (!r.queued && r.id) || null;
         clearUndo(true);
-        if (r.id) {
+        if (r.id && !r.queued) {
             $('#q-undo').addEventListener('click', async () => {
                 const del = await Firestore.deleteMedicion(r.id);
                 box.innerHTML = del.success ? '<div class="quick-result"><span>Deshecho</span></div>' : '<div class="quick-err">No se pudo deshacer.</div>';
