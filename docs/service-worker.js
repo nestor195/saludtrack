@@ -4,39 +4,40 @@
  * Manejo de caché y funcionamiento offline.
  */
 
-const CACHE_NAME = 'saludtrack-v6.2.2';
+const CACHE_NAME = 'saludtrack-v6.2.3';
 const OFFLINE_URL = 'offline.html';
 
 // Archivos a cachear durante la instalación
 const PRECACHE_ASSETS = [
-    '/',
-    '/index.html',
-    '/dashboard.html',
-    '/offline.html',
-    '/manifest.json',
-    '/css/styles.css',
-    '/css/responsive.css',
-    '/js/firebase-config.js',
-    '/js/utils.js',
-    '/js/auth.js',
-    '/js/firestore.js',
-    '/js/sync.js',
-    '/js/theme.js',
-    '/js/app.js',
-    '/js/dashboard.js',
-    '/js/extras.js',
-    '/js/quick.js',
-    '/js/version.js',
-    '/js/password-login.js',
-    '/lib/indexeddb.js',
-    '/assets/icons/icon-192x192.png',
-    '/assets/icons/icon-512x512.png'
+    './',
+    'index.html',
+    'dashboard.html',
+    'offline.html',
+    'manifest.json',
+    'css/styles.css',
+    'css/responsive.css',
+    'js/firebase-config.js',
+    'js/utils.js',
+    'js/auth.js',
+    'js/firestore.js',
+    'js/sync.js',
+    'js/theme.js',
+    'js/app.js',
+    'js/dashboard.js',
+    'js/extras.js',
+    'js/quick.js',
+    'js/version.js',
+    'js/password-login.js',
+    'lib/indexeddb.js',
+    'assets/icons/icon-192x192.png',
+    'assets/icons/icon-512x512.png'
 ];
 
 // Instalación del Service Worker
 self.addEventListener('install', (event) => {
     console.log('[ServiceWorker] Instalando...');
-    
+    // Activar la nueva versión apenas termina de instalarse, aunque el precache falle
+    self.skipWaiting();
     event.waitUntil(
         caches.open(CACHE_NAME)
             .then((cache) => {
@@ -45,7 +46,6 @@ self.addEventListener('install', (event) => {
             })
             .then(() => {
                 console.log('[ServiceWorker] Instalación completada');
-                return self.skipWaiting();
             })
             .catch((error) => {
                 console.error('[ServiceWorker] Error en instalación:', error);
