@@ -2,6 +2,8 @@
 
 PWA para registrar y seguir mediciones de salud personales: presión arterial, glucosa y peso. Funciona sin conexión y sincroniza con la nube cuando vuelve internet.
 
+**Versión actual:** v1.1.0 (ver [CHANGELOG](CHANGELOG.md))
+
 **Demo en vivo:** https://nestor195.github.io/saludtrack/
 
 ## Capturas
