@@ -384,6 +384,40 @@ const Firestore = (function() {
     }
 
     /**
+     * Edita una medición existente (valores, fecha y observación)
+     */
+    async function updateMedicion(medicionId, data) {
+        const db = getDb();
+        const userId = Auth.getCurrentUserId();
+        
+        if (!userId) {
+            return { success: false, error: 'Usuario no autenticado' };
+        }
+        
+        try {
+            const payload = {
+                valor: data.valor,
+                valor2: data.valor2 ?? null,
+                fechayhora: data.fechayhora,
+                medicion_observacion: data.medicion_observacion || '',
+                editado_en: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            await withTimeout(db.collection(COLLECTIONS.USUARIOS)
+                .doc(userId)
+                .collection(COLLECTIONS.MEDICIONES)
+                .doc(medicionId)
+                .update(payload), TIMEOUT_WRITE_MS, 'editar medición');
+            
+            Utils.showToast('Medición actualizada', 'success');
+            return { success: true };
+        } catch (error) {
+            console.error('Error al editar medición:', error);
+            Utils.showToast(errorMessage(error) || 'Error al editar medición', 'error');
+            return { success: false, error };
+        }
+    }
+
+    /**
      * Elimina una medición
      */
     async function deleteMedicion(medicionId) {
@@ -531,6 +565,7 @@ const Firestore = (function() {
         saveMedicion,
         pushPending,
         getMediciones,
+        updateMedicion,
         deleteMedicion,
         getEstadisticas,
         initializeDefaultTipos,
