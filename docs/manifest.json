@@ -38,6 +38,19 @@
     ],
     "shortcuts": [
         {
+            "name": "Registrar presión",
+            "short_name": "Presión",
+            "description": "Cargar una medición de presión rápido",
+            "url": "dashboard.html?rapido=presion",
+            "icons": [
+                {
+                    "src": "assets/icons/shortcut-add.png",
+                    "sizes": "96x96",
+                    "type": "image/png"
+                }
+            ]
+        },
+        {
             "name": "Nueva Medición",
             "short_name": "Registrar",
             "description": "Registrar una nueva medición de salud",
@@ -67,4 +80,3 @@
     "related_applications": [],
     "prefer_related_applications": false
 }
-
