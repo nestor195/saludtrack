@@ -94,6 +94,14 @@
                         </svg>
                         <span>Iniciar sesión con Google</span>
                     </button>
+
+                    <form id="password-login-form" class="password-login" autocomplete="on">
+                        <p class="password-login-note">¿Ya creaste una contraseña desde tu cuenta de Google? Ingresá con tu mail:</p>
+                        <input id="pw-email" type="email" placeholder="Mail" autocomplete="username" required>
+                        <input id="pw-password" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+                        <button id="password-login-btn" class="btn btn-primary" type="submit">Ingresar con contraseña</button>
+                        <button id="pw-reset-btn" class="link-btn" type="button">Olvidé mi contraseña</button>
+                    </form>
                 </div>
                 
                 <footer class="login-footer">
@@ -136,6 +144,7 @@
     <script src="lib/indexeddb.js"></script>
     <script src="js/utils.js"></script>
     <script src="js/auth.js"></script>
+    <script src="js/password-login.js"></script>
     <script src="js/firestore.js"></script>
     <script src="js/sync.js"></script>
     <script src="js/theme.js"></script>
