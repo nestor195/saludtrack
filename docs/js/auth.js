@@ -5,7 +5,7 @@
  */
 
 const Auth = (function() {
-    const ADMIN_EMAIL = 'nestor195.nt@gmail.com';
+    const OWNER_UID = 'CXZpfm1b5MhuLlvCmhZtQ9OauhZ2';
     let currentUser = null;
     let authStateListeners = [];
 
@@ -171,8 +171,7 @@ const Auth = (function() {
     function isAdmin() {
         // Solo el dueño puede editar los tipos de medición (las reglas de Firestore lo imponen igual)
         var u = currentUser || (window.firebase && firebase.auth().currentUser);
-        return !!(u && u.email && u.emailVerified &&
-            u.email.toLowerCase() === ADMIN_EMAIL);
+        return !!(u && u.uid === OWNER_UID);
     }
 
     /**
