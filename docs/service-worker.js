@@ -4,7 +4,7 @@
  * Manejo de caché y funcionamiento offline.
  */
 
-const CACHE_NAME = 'saludtrack-v4.0.0';
+const CACHE_NAME = 'saludtrack-v5.0.0';
 const OFFLINE_URL = 'offline.html';
 
 // Archivos a cachear durante la instalación
@@ -25,6 +25,7 @@ const PRECACHE_ASSETS = [
     '/js/app.js',
     '/js/dashboard.js',
     '/js/extras.js',
+    '/js/quick.js',
     '/lib/indexeddb.js',
     '/assets/icons/icon-192x192.png',
     '/assets/icons/icon-512x512.png'
