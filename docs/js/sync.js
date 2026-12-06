@@ -8,6 +8,15 @@ const Sync = (function() {
     let isSyncing = false;
     let syncInterval = null;
     const SYNC_INTERVAL_MS = 30000; // 30 segundos
+    const BACKOFF_MAX_MS = 5 * 60 * 1000;
+    let failStreak = 0;
+    let nextAllowedAt = 0;
+
+    /** Espera creciente tras fallos seguidos: 0, 1, 2, 4, 5 min (tope). */
+    function backoffMs(streak) {
+        if (streak <= 0) return 0;
+        return Math.min(60000 * Math.pow(2, streak - 1), BACKOFF_MAX_MS);
+    }
 
     /**
      * Inicializa el módulo de sincronización
@@ -61,7 +70,7 @@ const Sync = (function() {
         }
         
         syncInterval = setInterval(async () => {
-            if (Utils.isOnline() && Auth.isAuthenticated() && !isSyncing) {
+            if (Utils.isOnline() && Auth.isAuthenticated() && !isSyncing && Date.now() >= nextAllowedAt) {
                 const pendingCount = await IndexedDBManager.getPendingCount();
                 if (pendingCount > 0) {
                     syncPendingData();
@@ -80,8 +89,15 @@ const Sync = (function() {
         }
     }
 
+    function newOpId() {
+        return Firestore._internals.newOpId();
+    }
+
     /**
-     * Sincroniza datos pendientes con Firestore
+     * Sincroniza datos pendientes con Firestore.
+     * Cada registro se sube con su op_id como id de documento: reintentar nunca duplica.
+     * Solo se sincronizan registros de la cuenta actual. Los errores no reintentables
+     * (permisos, datos inválidos) se marcan como bloqueados y se avisan una vez.
      */
     async function syncPendingData() {
         if (isSyncing || !Utils.isOnline() || !Auth.isAuthenticated()) {
@@ -91,50 +107,84 @@ const Sync = (function() {
         isSyncing = true;
         Utils.showSyncIndicator(true);
         
+        let release = null;
         try {
-            const pendingMediciones = await IndexedDBManager.getPendingMediciones();
+            // Evita que dos pestañas sincronicen a la vez (si el navegador lo soporta).
+            if (navigator.locks && navigator.locks.request) {
+                const got = await new Promise(resolve => {
+                    navigator.locks.request('saludtrack-sync', { ifAvailable: true }, lock => {
+                        if (!lock) { resolve(false); return undefined; }
+                        return new Promise(r => { release = r; resolve(true); });
+                    });
+                });
+                if (!got) return;
+            }
+            
+            const pendingMediciones = (await IndexedDBManager.getPendingMediciones()).filter(m => !m.bloqueado);
             
             if (pendingMediciones.length === 0) {
                 console.log('No hay datos pendientes para sincronizar');
+                failStreak = 0;
                 return;
             }
             
             console.log(`Sincronizando ${pendingMediciones.length} mediciones pendientes...`);
             
-            let synced = 0;
-            let failed = 0;
+            let synced = 0, retry = 0, blocked = 0;
             
-            for (const medicion of pendingMediciones) {
+            for (let medicion of pendingMediciones) {
                 try {
-                    // Intentar guardar en Firestore
-                    const result = await Firestore.saveMedicion(medicion);
+                    if (!medicion.op_id) {
+                        // Registro creado por una versión anterior: se le asigna id y se guarda ANTES de enviar.
+                        medicion = await IndexedDBManager.updatePendingMedicion(medicion.id, { op_id: newOpId() }) || medicion;
+                    }
+                    const result = await Firestore.pushPending(medicion);
                     
-                    if (result.success && !result.offline) {
-                        // Marcar como sincronizado en IndexedDB
+                    if (result.success) {
                         await IndexedDBManager.markMedicionSynced(medicion.id);
                         synced++;
+                    } else if (result.skipped) {
+                        // Otra cuenta: se conserva sin tocar.
+                    } else if (result.retryable) {
+                        retry++;
+                        await IndexedDBManager.updatePendingMedicion(medicion.id, {
+                            fallos: (medicion.fallos || 0) + 1,
+                            ultimo_error: (result.error && result.error.code) || 'error'
+                        });
                     } else {
-                        failed++;
+                        blocked++;
+                        console.error('Medición bloqueada (error no reintentable):', result.error);
+                        await IndexedDBManager.updatePendingMedicion(medicion.id, {
+                            bloqueado: true,
+                            ultimo_error: (result.error && result.error.code) || 'error'
+                        });
                     }
                 } catch (error) {
                     console.error('Error al sincronizar medición:', error);
-                    failed++;
+                    retry++;
                 }
             }
             
             if (synced > 0) {
                 Utils.showToast(`${synced} mediciones sincronizadas`, 'success');
             }
-            
-            if (failed > 0) {
-                Utils.showToast(`${failed} mediciones pendientes de sincronizar`, 'warning');
+            if (retry > 0) {
+                Utils.showToast(`${retry} mediciones pendientes de sincronizar`, 'warning');
+            }
+            if (blocked > 0) {
+                Utils.showToast(`${blocked} mediciones no se pudieron subir (permisos o datos). Se conservan en el dispositivo.`, 'error', 6000);
             }
             
-            console.log(`Sincronización completada: ${synced} exitosas, ${failed} fallidas`);
+            failStreak = retry > 0 && synced === 0 ? failStreak + 1 : 0;
+            nextAllowedAt = Date.now() + backoffMs(failStreak);
+            console.log(`Sincronización completada: ${synced} exitosas, ${retry} a reintentar, ${blocked} bloqueadas`);
             
         } catch (error) {
             console.error('Error en sincronización:', error);
+            failStreak++;
+            nextAllowedAt = Date.now() + backoffMs(failStreak);
         } finally {
+            if (release) release();
             isSyncing = false;
             Utils.showSyncIndicator(false);
         }
@@ -154,6 +204,7 @@ const Sync = (function() {
             return { success: false, reason: 'unauthenticated' };
         }
         
+        nextAllowedAt = 0;
         await syncPendingData();
         
         const pendingCount = await IndexedDBManager.getPendingCount();
