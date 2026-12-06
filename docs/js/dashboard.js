@@ -480,12 +480,23 @@
     /**
      * Carga las mediciones del usuario
      */
+    let loadSeq = 0;
     async function loadMediciones(filters = {}) {
+        const seq = ++loadSeq;
         const result = await Firestore.getMediciones(filters);
+        
+        // Ignora respuestas viejas que llegan después de una consulta más nueva
+        if (seq !== loadSeq) return;
         
         if (result.success) {
             state.mediciones = result.data;
             renderMediciones();
+            if (result.truncated) {
+                Utils.showToast('Se muestran las 100 mediciones más recientes. Usá los filtros de fecha para ver otras.', 'info', 5000);
+            }
+        } else {
+            // Un error no es "sin datos": se conserva lo que ya se mostraba y se avisa
+            Utils.showToast(result.timeout ? 'La carga tardó demasiado. Revisá tu conexión y reintentá.' : 'No se pudieron cargar las mediciones.', 'error', 5000);
         }
     }
 
@@ -499,7 +510,11 @@
             elements.medicionesList.innerHTML = '';
             elements.emptyState?.classList.remove('hidden');
             elements.chartEmpty?.classList.remove('hidden');
-            document.dispatchEvent(new CustomEvent('saludtrack:mediciones', { detail: { mediciones: state.mediciones, tipos: state.tiposMedicion } }));
+            elements.medicionesList.querySelectorAll('[data-delete-id]').forEach(btn => {
+            btn.addEventListener('click', () => deleteMedicion(btn.getAttribute('data-delete-id')));
+        });
+        
+        document.dispatchEvent(new CustomEvent('saludtrack:mediciones', { detail: { mediciones: state.mediciones, tipos: state.tiposMedicion } }));
             return;
         }
         
@@ -511,7 +526,7 @@
             const requiereDosValores = tipo?.requiere_dos_valores;
             
             return `
-                <div class="medicion-card" data-id="${med.id}">
+                <div class="medicion-card" data-id="${Utils.escapeHtml(String(med.id))}">
                     <div class="medicion-header">
                         <span class="medicion-tipo" style="background: ${Utils.getMedicionColor(med.medicion_nombre)}">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -524,11 +539,11 @@
                     <div class="medicion-valores">
                         ${requiereDosValores ? `
                             <div class="medicion-valor">
-                                <span class="valor">${med.valor}</span>
+                                <span class="valor">${Utils.escapeHtml(String(med.valor ?? ''))}</span>
                                 <span class="etiqueta">Sistólica (${tipo?.unidad || ''})</span>
                             </div>
                             <div class="medicion-valor">
-                                <span class="valor">${med.valor2}</span>
+                                <span class="valor">${Utils.escapeHtml(String(med.valor2 ?? ''))}</span>
                                 <span class="etiqueta">Diastólica (${tipo?.unidad || ''})</span>
                             </div>
                         ` : `
@@ -542,7 +557,7 @@
                         <p class="medicion-observacion">${Utils.escapeHtml(med.medicion_observacion)}</p>
                     ` : ''}
                     <div class="medicion-actions">
-                        <button class="btn-icon-sm delete" onclick="Dashboard.deleteMedicion('${med.id}')" title="Eliminar">
+                        <button class="btn-icon-sm delete" data-delete-id="${Utils.escapeHtml(String(med.id))}" title="Eliminar">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <polyline points="3 6 5 6 21 6"/>
                                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
