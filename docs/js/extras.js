@@ -1,5 +1,5 @@
 /**
- * Extras: rangos de referencia (colores) y exportación CSV / PDF.
+ * Extras: rangos de referencia (colores) y exportación Excel / PDF.
  * No modifica datos ni Firebase: solo lee lo que dashboard.js ya cargó.
  * Los rangos son orientativos y no reemplazan la opinión del médico.
  */
@@ -83,23 +83,82 @@
         });
     }
 
-    function csvCell(s) {
-        s = String(s ?? '');
-        // Evita que Excel interprete texto como fórmula
-        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
-        return '"' + s.replace(/"/g, '""') + '"';
+    let excelJsPromise = null;
+    function cargarExcelJs() {
+        if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
+        if (!excelJsPromise) {
+            excelJsPromise = new Promise((resolve, reject) => {
+                const sc = document.createElement('script');
+                sc.src = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+                sc.onload = () => resolve(window.ExcelJS);
+                sc.onerror = () => { excelJsPromise = null; reject(new Error('No se pudo cargar exceljs')); };
+                document.head.appendChild(sc);
+            });
+        }
+        return excelJsPromise;
     }
 
-    function exportCsv() {
-        const rows = filas();
-        if (!rows.length) return alert('No hay mediciones para exportar.');
-        const head = ['Fecha', 'Tipo', 'Valor', 'Unidad', 'Estado', 'Observación'];
-        const lines = [head.map(csvCell).join(';')].concat(
-            rows.map(r => [r.fecha, r.tipo, r.valor, r.unidad, r.estado, r.obs].map(csvCell).join(';')));
-        const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    // Excel guarda la hora sin zona: se pasa la hora local como si fuera UTC para que no se corra.
+    function horaLocal(d) {
+        return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()));
+    }
+
+    async function exportExcel() {
+        const items = current.mediciones.map(med => {
+            const tipo = current.tipos.find(t => t.id === med.medicion_id);
+            return { med, tipo, e: evaluar(med, tipo) };
+        });
+        if (!items.length) return alert('No hay mediciones para exportar.');
+        let ExcelJS;
+        try { ExcelJS = await cargarExcelJs(); }
+        catch (err) { return alert('No se pudo preparar el Excel. Revisá tu conexión e intentá de nuevo.'); }
+
+        const wb = new ExcelJS.Workbook();
+        wb.creator = 'SaludTrack';
+        wb.created = new Date();
+        const ws = wb.addWorksheet('Mediciones', { views: [{ state: 'frozen', ySplit: 1 }] });
+        ws.columns = [
+            { header: 'Fecha', key: 'fecha', width: 18, style: { numFmt: 'dd/mm/yyyy hh:mm' } },
+            { header: 'Tipo', key: 'tipo', width: 20 },
+            { header: 'Valor', key: 'valor', width: 12 },
+            { header: 'Unidad', key: 'unidad', width: 10 },
+            { header: 'Estado', key: 'estado', width: 16 },
+            { header: 'Observación', key: 'obs', width: 40 }
+        ];
+        const head = ws.getRow(1);
+        head.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+        head.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF4F46E5' } };
+        head.alignment = { vertical: 'middle' };
+        const FILL = { ok: 'FFD1FAE5', warn: 'FFFEF3C7', alert: 'FFFEE2E2' };
+        const FONT = { ok: 'FF047857', warn: 'FFB45309', alert: 'FFB91C1C' };
+
+        items.forEach(({ med, tipo, e }) => {
+            const dos = !!tipo?.requiere_dos_valores;
+            const num = Number(med.valor);
+            const row = ws.addRow({
+                fecha: horaLocal(new Date(med.fechayhora)),
+                tipo: med.medicion_nombre || tipo?.nombre || '',
+                // Un solo valor: número real (se puede graficar). Presión: texto "120/80".
+                valor: dos ? med.valor + '/' + med.valor2 : (isFinite(num) ? num : String(med.valor ?? '')),
+                unidad: tipo?.unidad || '',
+                estado: e ? e.texto : '',
+                obs: med.medicion_observacion || ''
+            });
+            row.getCell('valor').alignment = { horizontal: 'right' };
+            row.getCell('obs').alignment = { wrapText: true, vertical: 'top' };
+            if (e) {
+                const c = row.getCell('estado');
+                c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: FILL[e.nivel] } };
+                c.font = { bold: true, color: { argb: FONT[e.nivel] } };
+            }
+        });
+        ws.autoFilter = { from: 'A1', to: 'F' + (items.length + 1) };
+
+        const buf = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = 'saludtrack-' + new Date().toISOString().slice(0, 10) + '.csv';
+        a.download = 'saludtrack-' + new Date().toISOString().slice(0, 10) + '.xlsx';
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -138,7 +197,7 @@
         pintar();
     });
     const init = () => {
-        document.getElementById('btn-export-csv')?.addEventListener('click', exportCsv);
+        document.getElementById('btn-export-xlsx')?.addEventListener('click', exportExcel);
         document.getElementById('btn-export-pdf')?.addEventListener('click', exportPdf);
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
