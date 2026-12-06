@@ -1,242 +1,128 @@
 /* ==========================================
-   SaludTrack - Estilos Responsivos
+   SaludTrack - Responsivo (2026)
    ========================================== */
 
-/* Large screens (desktops) */
+/* Desktop */
 @media (min-width: 1024px) {
-    .main-content {
-        padding: 32px;
-    }
-    
-    .medicion-form {
-        padding: 32px;
-    }
-    
-    .filters-container {
-        padding: 20px;
-    }
-    
-    .chart-container {
-        height: 400px;
-    }
-    
-    .login-card {
-        padding: 48px;
-    }
+    .main-content { padding: 28px 24px 48px; }
+    .medicion-form { padding: 32px; }
+    .filters-container { padding: 20px; }
+    .chart-container { height: 400px; }
+    .login-card { padding: 48px; }
 }
 
-/* Medium screens (tablets) */
+/* Tablet */
 @media (max-width: 768px) {
-    .user-name {
-        display: none;
-    }
-    
-    .user-menu-btn {
-        padding: 6px;
-    }
-    
+    .user-name { display: none; }
+    .user-menu-btn { padding: 5px; }
+    .medicion-valores { flex-direction: column; gap: 14px; }
+    .filters-container { flex-direction: column; align-items: stretch; }
+    .filter-group { min-width: 100%; }
+    .modal-content { max-width: 100%; margin: 10px; }
+}
+
+/* Móvil: navegación inferior fija */
+@media (max-width: 640px) {
+    .main-content { padding-bottom: 110px; }
+
     .main-nav {
-        padding: 8px 16px;
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+        top: auto;
+        margin: 0;
+        width: auto;
+        max-width: none;
+        padding: 6px;
+        background: var(--header-bg);
+        backdrop-filter: blur(14px) saturate(1.4);
+        -webkit-backdrop-filter: blur(14px) saturate(1.4);
+        border-radius: 999px;
+        box-shadow: var(--shadow-lg);
+        z-index: 90;
+        justify-content: center;
     }
-    
+
     .nav-tab {
-        padding: 8px 16px;
+        flex: 1;
+        justify-content: center;
+        padding: 10px 12px;
     }
-    
-    .medicion-valores {
-        flex-direction: column;
-        gap: 16px;
+
+    .nav-tab.active {
+        background: linear-gradient(140deg, var(--primary-light), var(--primary-dark));
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
     }
-    
-    .filters-container {
-        flex-direction: column;
+
+    .offline-indicator,
+    .sync-indicator {
+        bottom: calc(84px + env(safe-area-inset-bottom, 0px));
     }
-    
-    .filter-group {
-        min-width: 100%;
-    }
-    
-    .modal-content {
-        max-width: 100%;
-        margin: 10px;
+
+    .toast-container {
+        bottom: calc(84px + env(safe-area-inset-bottom, 0px));
     }
 }
 
-/* Small screens (mobile) */
+/* Móvil chico */
 @media (max-width: 480px) {
-    html {
-        font-size: 14px;
-    }
-    
-    .app-header {
-        padding: 12px 16px;
-    }
-    
-    .app-title {
-        font-size: var(--font-size-lg);
-    }
-    
-    .main-content {
-        padding: 16px;
-    }
-    
-    .section-header {
-        margin-bottom: 16px;
-    }
-    
-    .section-header h2 {
-        font-size: var(--font-size-xl);
-    }
-    
-    .medicion-form {
-        padding: 16px;
-    }
-    
-    .form-group {
-        margin-bottom: 16px;
-    }
-    
-    .form-input,
-    .form-select,
-    .form-textarea {
-        padding: 10px 14px;
-    }
-    
-    .btn-primary {
-        padding: 10px 20px;
-    }
-    
-    .medicion-card {
-        padding: 12px;
-    }
-    
-    .medicion-valores {
-        gap: 12px;
-    }
-    
-    .medicion-valor .valor {
-        font-size: var(--font-size-xl);
-    }
-    
-    .login-card {
-        padding: 24px;
-        border-radius: var(--border-radius-lg);
-    }
-    
-    .login-header .logo {
-        width: 64px;
-        height: 64px;
-    }
-    
-    .login-header h1 {
-        font-size: var(--font-size-xl);
-    }
-    
+    html { font-size: 15px; }
+
+    .app-header { padding: 10px 16px; }
+    .app-title { font-size: var(--font-size-lg); }
+
+    .main-content { padding: 18px 16px 110px; }
+    .section-header { margin-bottom: 16px; }
+
+    .medicion-form { padding: 18px; }
+    .form-group { margin-bottom: 16px; }
+
+    .medicion-card { padding: 14px; }
+
+    .login-card { padding: 28px 22px; }
+    .login-header .logo { width: 68px; height: 68px; border-radius: 20px; }
+
     .features-list {
         flex-direction: column;
         align-items: stretch;
     }
-    
-    .feature-item {
-        justify-content: center;
-    }
-    
-    .toast-container {
-        bottom: 16px;
-        padding: 0 16px;
-    }
-    
-    .offline-indicator,
-    .sync-indicator {
-        bottom: 70px;
-        padding: 8px 16px;
-        font-size: var(--font-size-xs);
-    }
-    
+
+    .feature-item { justify-content: center; }
+
     .tipo-card {
         flex-direction: column;
         align-items: flex-start;
-        gap: 12px;
     }
-    
+
     .tipo-actions {
         width: 100%;
         justify-content: flex-end;
     }
 }
 
-/* Landscape mobile */
+/* Móvil apaisado */
 @media (max-height: 500px) and (orientation: landscape) {
-    .login-page {
-        padding: 10px;
-    }
-    
-    .login-card {
-        padding: 16px;
-    }
-    
-    .login-header {
-        margin-bottom: 16px;
-    }
-    
-    .login-header .logo {
-        width: 48px;
-        height: 48px;
-        margin-bottom: 8px;
-    }
-    
-    .features-list {
-        margin-bottom: 16px;
-    }
-    
-    .splash-icon {
-        width: 60px;
-        height: 60px;
-    }
-    
-    .splash-title {
-        font-size: var(--font-size-2xl);
-    }
-    
-    .splash-subtitle {
-        margin-bottom: 16px;
-    }
+    .login-page { padding: 10px; }
+    .login-card { padding: 18px; }
+    .login-header { margin-bottom: 14px; }
+    .login-header .logo { width: 48px; height: 48px; border-radius: 14px; margin-bottom: 8px; }
+    .features-list { margin-bottom: 16px; }
+    .splash-icon { width: 60px; height: 60px; border-radius: 18px; }
+    .splash-subtitle { margin-bottom: 16px; }
 }
 
-/* High DPI screens */
-@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
-    .user-avatar {
-        image-rendering: -webkit-optimize-contrast;
-    }
-}
-
-/* Dark mode support (optional) */
-@media (prefers-color-scheme: dark) {
-    /* Uncomment to enable dark mode
-    :root {
-        --bg-primary: #1e293b;
-        --bg-secondary: #0f172a;
-        --bg-tertiary: #334155;
-        --text-primary: #f8fafc;
-        --text-secondary: #cbd5e1;
-        --text-muted: #94a3b8;
-        --border-color: #475569;
-    }
-    */
-}
-
-/* Reduced motion */
+/* Movimiento reducido */
 @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
+    *, *::before, *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
     }
 }
 
-/* Print styles */
+/* Impresión */
 @media print {
     .app-header,
     .main-nav,
@@ -245,15 +131,13 @@
     .filters-container,
     .view-toggle,
     .medicion-actions,
-    .modal {
-        display: none !important;
-    }
-    
+    .modal { display: none !important; }
+
     .main-content {
         max-width: 100%;
         padding: 0;
     }
-    
+
     .medicion-card {
         break-inside: avoid;
         box-shadow: none;
@@ -261,41 +145,14 @@
     }
 }
 
-/* Touch device optimizations */
+/* Objetivos táctiles */
 @media (hover: none) and (pointer: coarse) {
-    .nav-tab {
-        min-height: 44px;
-    }
-    
+    .nav-tab,
     .btn-primary,
     .btn-secondary,
-    .btn-icon-sm {
-        min-height: 44px;
-    }
-    
+    .btn-icon-sm,
     .form-input,
     .form-select,
-    .form-textarea {
-        min-height: 44px;
-    }
-    
-    .dropdown-item {
-        min-height: 44px;
-    }
-}
-
-/* Safe area insets for iOS */
-@supports (padding: env(safe-area-inset-bottom)) {
-    .main-nav {
-        padding-bottom: calc(12px + env(safe-area-inset-bottom));
-    }
-    
-    .toast-container {
-        bottom: calc(20px + env(safe-area-inset-bottom));
-    }
-    
-    .offline-indicator,
-    .sync-indicator {
-        bottom: calc(80px + env(safe-area-inset-bottom));
-    }
+    .form-textarea,
+    .dropdown-item { min-height: 44px; }
 }
