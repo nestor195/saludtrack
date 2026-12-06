@@ -11,6 +11,98 @@ const Firestore = (function() {
         MEDICIONES: 'mediciones'
     };
 
+    const TIMEOUT_WRITE_MS = 15000;
+    const TIMEOUT_READ_MS = 15000;
+
+    /**
+     * Rechaza con code 'timeout' si la promesa no termina a tiempo.
+     * (No cancela la operación subyacente: por eso las escrituras son idempotentes.)
+     */
+    function withTimeout(promise, ms, label) {
+        let timer;
+        const t = new Promise((_, reject) => {
+            timer = setTimeout(() => {
+                const e = new Error('Tiempo de espera agotado: ' + (label || 'operación'));
+                e.code = 'timeout';
+                reject(e);
+            }, ms);
+        });
+        return Promise.race([promise, t]).finally(() => clearTimeout(timer));
+    }
+
+    /** Id único global por operación (se genera una vez por medición y se reutiliza en reintentos). */
+    function newOpId() {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+            return window.crypto.randomUUID();
+        }
+        const b = new Uint8Array(16);
+        if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(b);
+        else for (let i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+        return Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+    }
+
+    /**
+     * Errores que justifican reintentar más tarde (red, servidor, timeout).
+     * Cualquier otro (permisos, datos inválidos, sesión) NO se encola: se informa.
+     */
+    function isRetryable(error) {
+        const code = (error && error.code) || '';
+        return ['timeout', 'unavailable', 'deadline-exceeded', 'aborted', 'resource-exhausted',
+                'internal', 'cancelled', 'unknown'].some(c => code === c || code === 'firestore/' + c);
+    }
+
+    function errorMessage(error) {
+        const code = (error && error.code) || '';
+        if (code.includes('permission-denied')) return 'Sin permiso para guardar. Cerrá sesión y volvé a entrar.';
+        if (code.includes('unauthenticated')) return 'Tu sesión venció. Volvé a iniciar sesión.';
+        if (code.includes('invalid-argument')) return 'Los datos no son válidos.';
+        return 'No se pudo completar la operación.';
+    }
+
+    /** Campos que son solo de la cola local y nunca van a Firestore. */
+    const LOCAL_ONLY = ['id', 'sincronizado', 'synced_at', 'op_id', 'creado_local', 'fallos', 'ultimo_error', 'bloqueado'];
+    function cleanPayload(m) {
+        const out = {};
+        Object.keys(m).forEach(k => { if (!LOCAL_ONLY.includes(k) && m[k] !== undefined) out[k] = m[k]; });
+        return out;
+    }
+
+    /**
+     * Escritura idempotente: el documento se identifica con opId, así que repetirla
+     * (reintento, otra pestaña, timeout con escritura ya aplicada) no duplica.
+     */
+    async function writeMedicion(userId, opId, data) {
+        const db = getDb();
+        const ref = db.collection(COLLECTIONS.USUARIOS).doc(userId)
+            .collection(COLLECTIONS.MEDICIONES).doc(opId);
+        const payload = {
+            ...cleanPayload(data),
+            user_id: userId,
+            creado_en: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        await withTimeout(ref.set(payload), TIMEOUT_WRITE_MS, 'guardar medición');
+        return ref.id;
+    }
+
+    /**
+     * Sube una medición de la cola local. Nunca vuelve a encolar.
+     * Devuelve { success } o { success:false, retryable, error }.
+     */
+    async function pushPending(record) {
+        const userId = Auth.getCurrentUserId();
+        if (!userId) return { success: false, retryable: true, error: 'Usuario no autenticado' };
+        if (record.user_id && record.user_id !== userId) {
+            return { success: false, retryable: false, skipped: true, error: 'Pertenece a otra cuenta' };
+        }
+        if (!record.op_id) return { success: false, retryable: false, error: 'Falta op_id' };
+        try {
+            await writeMedicion(userId, record.op_id, record);
+            return { success: true, id: record.op_id };
+        } catch (error) {
+            return { success: false, retryable: isRetryable(error), error };
+        }
+    }
+
     /**
      * Obtiene la referencia a Firestore
      */
@@ -89,10 +181,10 @@ const Firestore = (function() {
         const db = getDb();
         
         try {
-            const snapshot = await db.collection(COLLECTIONS.TIPOS_MEDICION)
+            const snapshot = await withTimeout(db.collection(COLLECTIONS.TIPOS_MEDICION)
                 .where('activo', '==', true)
                 .orderBy('orden')
-                .get();
+                .get(), TIMEOUT_READ_MS, 'tipos de medición');
             
             const tipos = snapshot.docs.map(doc => ({
                 id: doc.id,
@@ -190,47 +282,53 @@ const Firestore = (function() {
     // ================================
 
     /**
-     * Guarda una nueva medición
+     * Guarda una nueva medición.
+     * Resultados:
+     *  - { success:true, id, queued:false }            guardada en Firestore
+     *  - { success:true, queued:true, localId, opId }  en cola local (sin red / timeout), se sube sola después
+     *  - { success:false, error, message }             error que no se arregla reintentando (permisos, datos, sesión)
      */
     async function saveMedicion(medicion) {
-        const db = getDb();
         const userId = Auth.getCurrentUserId();
         
         if (!userId) {
-            return { success: false, error: 'Usuario no autenticado' };
+            return { success: false, error: 'Usuario no autenticado', message: 'Tu sesión venció. Volvé a iniciar sesión.' };
         }
         
-        const medicionData = {
-            ...medicion,
-            user_id: userId,
-            creado_en: firebase.firestore.FieldValue.serverTimestamp()
+        const opId = newOpId();
+        const base = cleanPayload(medicion);
+        
+        const queue = async () => {
+            try {
+                const localId = await IndexedDBManager.savePendingMedicion({
+                    ...base, user_id: userId, op_id: opId
+                });
+                Utils.showToast('Sin conexión: quedó en cola y se sincroniza cuando vuelva', 'warning');
+                return { success: true, queued: true, offline: true, localId, opId };
+            } catch (e) {
+                console.error('No se pudo encolar la medición:', e);
+                Utils.showToast('No se pudo guardar. Probá de nuevo.', 'error');
+                return { success: false, error: e, message: 'No se pudo guardar en el dispositivo.' };
+            }
         };
         
-        // Verificar si hay conexión
         if (!Utils.isOnline()) {
-            // Guardar localmente
-            const localId = await IndexedDBManager.savePendingMedicion(medicionData);
-            Utils.showToast('Guardado localmente - Se sincronizará cuando tengas conexión', 'warning');
-            return { success: true, localId, offline: true };
+            return queue();
         }
         
         try {
-            const docRef = await db.collection(COLLECTIONS.USUARIOS)
-                .doc(userId)
-                .collection(COLLECTIONS.MEDICIONES)
-                .add(medicionData);
-            
+            const id = await writeMedicion(userId, opId, base);
             Utils.showToast('Medición guardada correctamente', 'success');
-            
-            return { success: true, id: docRef.id };
+            return { success: true, id, queued: false };
         } catch (error) {
             console.error('Error al guardar medición:', error);
-            
-            // Intentar guardar localmente como respaldo
-            const localId = await IndexedDBManager.savePendingMedicion(medicionData);
-            Utils.showToast('Guardado localmente', 'warning');
-            
-            return { success: true, localId, offline: true };
+            if (isRetryable(error)) {
+                // Mismo opId: si la escritura llegó a aplicarse igual, el reintento no duplica.
+                return queue();
+            }
+            const message = errorMessage(error);
+            Utils.showToast(message, 'error');
+            return { success: false, error, message };
         }
     }
 
@@ -271,17 +369,17 @@ const Firestore = (function() {
             // Limitar resultados
             query = query.limit(100);
             
-            const snapshot = await query.get();
+            const snapshot = await withTimeout(query.get(), TIMEOUT_READ_MS, 'mediciones');
             
             const mediciones = snapshot.docs.map(doc => ({
                 id: doc.id,
                 ...doc.data()
             }));
             
-            return { success: true, data: mediciones };
+            return { success: true, data: mediciones, truncated: mediciones.length >= 100 };
         } catch (error) {
             console.error('Error al obtener mediciones:', error);
-            return { success: false, error };
+            return { success: false, error, timeout: !!(error && error.code === 'timeout') };
         }
     }
 
@@ -297,11 +395,11 @@ const Firestore = (function() {
         }
         
         try {
-            await db.collection(COLLECTIONS.USUARIOS)
+            await withTimeout(db.collection(COLLECTIONS.USUARIOS)
                 .doc(userId)
                 .collection(COLLECTIONS.MEDICIONES)
                 .doc(medicionId)
-                .delete();
+                .delete(), TIMEOUT_WRITE_MS, 'eliminar medición');
             
             Utils.showToast('Medición eliminada', 'success');
             
@@ -328,13 +426,13 @@ const Firestore = (function() {
         fechaInicio.setDate(fechaInicio.getDate() - dias);
         
         try {
-            const snapshot = await db.collection(COLLECTIONS.USUARIOS)
+            const snapshot = await withTimeout(db.collection(COLLECTIONS.USUARIOS)
                 .doc(userId)
                 .collection(COLLECTIONS.MEDICIONES)
                 .where('medicion_id', '==', tipoId)
                 .where('fechayhora', '>=', fechaInicio)
                 .orderBy('fechayhora', 'asc')
-                .get();
+                .get(), TIMEOUT_READ_MS, 'estadísticas');
             
             const mediciones = snapshot.docs.map(doc => ({
                 id: doc.id,
@@ -431,10 +529,12 @@ const Firestore = (function() {
         updateTipoMedicion,
         deleteTipoMedicion,
         saveMedicion,
+        pushPending,
         getMediciones,
         deleteMedicion,
         getEstadisticas,
-        initializeDefaultTipos
+        initializeDefaultTipos,
+        _internals: { withTimeout, isRetryable, cleanPayload, newOpId }
     };
 })();
 
