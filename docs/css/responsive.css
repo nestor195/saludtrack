@@ -22,8 +22,8 @@
 
 /* Móvil: navegación inferior fija */
 @media (max-width: 640px) {
-    .main-content { padding-bottom: 16px; }
-    .app-footer { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+    .main-content { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+    .app-footer { display: none; } /* la version se ve en Acerca de; el pie ocupaba alto de mas bajo la barra fija */
 
     .main-nav {
         position: fixed;
@@ -73,7 +73,7 @@
     .app-header { padding: 10px 16px; }
     .app-title { font-size: var(--font-size-lg); }
 
-    .main-content { padding: 18px 16px 16px; }
+    .main-content { padding: 18px 16px calc(80px + env(safe-area-inset-bottom, 0px)); }
     .section-header { margin-bottom: 16px; }
 
     .medicion-form { padding: 18px; }
