@@ -1,5 +1,11 @@
 # Cambios
 
+## v1.4.0 (2026-12-06)
+- Los avisos (alert) y la confirmación de borrar ahora son modales de la app, no cuadros del navegador.
+- Todos los modales quedan centrados en la página (incluidos Acerca de y Contraseña; el menú de la cuenta queda donde estaba).
+- Filtros del Historial minimalistas: una sola fila compacta que filtra al cambiar, con botón para quitarlos.
+- Corrección: ya no sobra espacio debajo del último elemento en Registrar, Historial y Admin; la página solo hace scroll si el contenido no entra.
+
 ## v1.3.0 (2026-12-06)
 - Se pueden editar las mediciones (valores, fecha y hora) y cargar una observación al editar.
 - Corrección: el botón de eliminar medición no respondía; ahora funciona (pide confirmación).
