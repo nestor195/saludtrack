@@ -979,7 +979,7 @@ body {
     gap: 8px;
     padding: 4px 12px;
     background: var(--primary-soft);
-    color: var(--primary-color);
+    color: #fff;
     border-radius: 999px;
     font-size: var(--font-size-sm);
     font-weight: 600;
@@ -1378,3 +1378,37 @@ select:focus:not(:focus-visible),
 textarea:focus:not(:focus-visible) {
     outline: none;
    }
+
+/* ===== Rangos de referencia y exportar ===== */
+.export-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 4px 0 16px;
+}
+.export-label { font-size: var(--font-size-sm, 0.875rem); color: var(--text-secondary); font-weight: 500; }
+.export-bar .btn-secondary { min-width: 72px; min-height: 40px; }
+
+.estado-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    width: fit-content;
+}
+.estado-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.estado-ok { color: #047857; background: rgba(16, 185, 129, 0.14); }
+.estado-warn { color: #b45309; background: rgba(245, 158, 11, 0.18); }
+.estado-alert { color: #b91c1c; background: rgba(239, 68, 68, 0.14); }
+[data-theme="dark"] .estado-ok { color: #6ee7b7; }
+[data-theme="dark"] .estado-warn { color: #fcd34d; }
+[data-theme="dark"] .estado-alert { color: #fca5a5; }
+.medicion-card.estado-card-ok { border-left: 4px solid #10b981; }
+.medicion-card.estado-card-warn { border-left: 4px solid #f59e0b; }
+.medicion-card.estado-card-alert { border-left: 4px solid #ef4444; }
+.ranges-note { font-size: 0.78rem; color: var(--text-muted); margin: 0 0 14px; }
