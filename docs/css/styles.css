@@ -117,6 +117,7 @@ body {
     color: var(--text-primary);
     background-color: var(--bg-secondary);
     min-height: 100vh;
+    min-height: 100dvh;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     transition: background-color var(--transition), color var(--transition);
@@ -216,6 +217,7 @@ body {
    ========================================== */
 .login-page {
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     align-items: center;
     justify-content: center;
