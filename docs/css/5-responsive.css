@@ -1,0 +1,158 @@
+/* ==========================================
+   SaludTrack - Responsivo (2026)
+   ========================================== */
+
+/* Desktop */
+@media (min-width: 1024px) {
+    .main-content { padding: 28px 24px 48px; }
+    .medicion-form { padding: 32px; }
+    .filters-container { padding: 20px; }
+    .chart-container { height: 400px; }
+    .login-card { padding: 48px; }
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+    .user-name { display: none; }
+    .user-menu-btn { padding: 5px; }
+    .medicion-valores { flex-direction: column; gap: 14px; }
+    .filters-container:not(.filters-min) { flex-direction: column; align-items: stretch; }
+    .modal-content { max-width: 100%; margin: 10px; }
+}
+
+/* Móvil: navegación inferior fija */
+@media (max-width: 640px) {
+    .main-content { padding-bottom: 16px; }
+    .app-footer { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+
+    .main-nav {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+        top: auto;
+        margin: 0;
+        width: auto;
+        max-width: none;
+        padding: 6px;
+        background: var(--header-bg);
+        backdrop-filter: blur(14px) saturate(1.4);
+        -webkit-backdrop-filter: blur(14px) saturate(1.4);
+        border-radius: 999px;
+        box-shadow: var(--shadow-lg);
+        z-index: 90;
+        justify-content: center;
+    }
+
+    .nav-tab {
+        flex: 1;
+        justify-content: center;
+        padding: 10px 12px;
+    }
+
+    .nav-tab.active {
+        background: linear-gradient(140deg, var(--primary-light), var(--primary-dark));
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+    }
+
+    .offline-indicator,
+    .sync-indicator {
+        bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .toast-container {
+        bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+/* Móvil chico */
+@media (max-width: 480px) {
+    html { font-size: 15px; }
+
+    .app-header { padding: 10px 16px; }
+    .app-title { font-size: var(--font-size-lg); }
+
+    .main-content { padding: 18px 16px 16px; }
+    .section-header { margin-bottom: 16px; }
+
+    .medicion-form { padding: 18px; }
+    .form-group { margin-bottom: 16px; }
+
+    .medicion-card { padding: 14px; }
+
+    .login-card { padding: 28px 22px; }
+    .login-header .logo { width: 68px; height: 68px; border-radius: 20px; }
+
+    .features-list {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .feature-item { justify-content: center; }
+
+    .tipo-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .tipo-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+}
+
+/* Móvil apaisado */
+@media (max-height: 500px) and (orientation: landscape) {
+    .login-page { padding: 10px; }
+    .login-card { padding: 18px; }
+    .login-header { margin-bottom: 14px; }
+    .login-header .logo { width: 48px; height: 48px; border-radius: 14px; margin-bottom: 8px; }
+    .features-list { margin-bottom: 16px; }
+    .splash-icon { width: 60px; height: 60px; border-radius: 18px; }
+    .splash-subtitle { margin-bottom: 16px; }
+}
+
+/* Movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Impresión */
+@media print {
+    .app-header,
+    .main-nav,
+    .btn-primary,
+    .btn-secondary,
+    .filters-container,
+    .view-toggle,
+    .medicion-actions,
+    .modal { display: none !important; }
+
+    .main-content {
+        max-width: 100%;
+        padding: 0;
+    }
+
+    .medicion-card {
+        break-inside: avoid;
+        box-shadow: none;
+        border: 1px solid var(--border-color);
+    }
+}
+
+/* Objetivos táctiles */
+@media (hover: none) and (pointer: coarse) {
+    .nav-tab,
+    .btn-primary,
+    .btn-secondary,
+    .btn-icon-sm,
+    .form-input,
+    .form-select,
+    .form-textarea,
+    .dropdown-item { min-height: 44px; }
+}
