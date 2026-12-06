@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.2.2 (2026-12-06)
+- Corrección: el dueño se identifica por su cuenta (uid), no por mail verificado, así que Admin también aparece al entrar con mail y contraseña.
+
 ## v1.2.1 (2026-12-06)
 - El menú de la cuenta ahora es modal: con el menú abierto no se puede tocar nada de atrás (se cierra con Escape o tocando afuera).
 - Solo el dueño puede ver y usar la administración de tipos de medición; los demás usuarios solo los ven.
