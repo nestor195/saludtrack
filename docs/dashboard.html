@@ -109,6 +109,12 @@
                         </svg>
                         <span>Administrar Tipos</span>
                     </button>
+                    <button id="password-btn" class="dropdown-item hidden">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                        <span id="password-btn-label">Crear contraseña</span>
+                    </button>
                     <button id="about-btn" class="dropdown-item">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
@@ -426,6 +432,7 @@
     <script src="lib/indexeddb.js"></script>
     <script src="js/utils.js"></script>
     <script src="js/auth.js"></script>
+    <script src="js/password-login.js"></script>
     <script src="js/firestore.js"></script>
     <script src="js/sync.js"></script>
     <script src="js/theme.js"></script>
@@ -433,6 +440,17 @@
     <script src="js/extras.js"></script>
     <script src="js/quick.js"></script>
     <footer class="app-footer">SaludTrack <span data-app-version></span></footer>
+    <dialog id="password-dialog" class="about-dialog">
+        <h2 id="password-dialog-title">Crear contraseña</h2>
+        <p class="about-meta">Podrás entrar con <strong id="password-dialog-email"></strong> y esta contraseña, además de Google.</p>
+        <form id="password-form" class="password-login">
+            <input id="pw-new" type="password" placeholder="Nueva contraseña (mín. 8)" autocomplete="new-password" minlength="8" required>
+            <input id="pw-new2" type="password" placeholder="Repetir contraseña" autocomplete="new-password" minlength="8" required>
+            <button id="pw-save" class="btn btn-primary" type="submit">Guardar</button>
+            <button id="pw-cancel" class="btn" type="button">Cancelar</button>
+        </form>
+    </dialog>
+
     <dialog id="about-dialog" class="about-dialog">
         <h2>SaludTrack <span data-app-version></span></h2>
         <p>Registro y seguimiento de presión arterial, glucosa y peso. Funciona sin conexión y sincroniza al volver internet.</p>
