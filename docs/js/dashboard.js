@@ -499,6 +499,7 @@
             elements.medicionesList.innerHTML = '';
             elements.emptyState?.classList.remove('hidden');
             elements.chartEmpty?.classList.remove('hidden');
+            document.dispatchEvent(new CustomEvent('saludtrack:mediciones', { detail: { mediciones: state.mediciones, tipos: state.tiposMedicion } }));
             return;
         }
         
@@ -551,6 +552,8 @@
                 </div>
             `;
         }).join('');
+        
+        document.dispatchEvent(new CustomEvent('saludtrack:mediciones', { detail: { mediciones: state.mediciones, tipos: state.tiposMedicion } }));
         
         // Actualizar gráfico si está visible
         if (state.currentView === 'grafico') {
