@@ -82,7 +82,7 @@
             filtroTipo: document.getElementById('filtro-tipo'),
             filtroFechaInicio: document.getElementById('filtro-fecha-inicio'),
             filtroFechaFin: document.getElementById('filtro-fecha-fin'),
-            btnFiltrar: document.getElementById('btn-filtrar'),
+            btnLimpiarFiltros: document.getElementById('btn-limpiar-filtros'),
             
             // Views
             viewBtns: document.querySelectorAll('.view-btn'),
@@ -160,7 +160,14 @@
         }
         
         // Filters
-        elements.btnFiltrar?.addEventListener('click', handleFilter);
+        elements.filtroFechaInicio?.addEventListener('change', handleFilter);
+        elements.filtroFechaFin?.addEventListener('change', handleFilter);
+        elements.btnLimpiarFiltros?.addEventListener('click', () => {
+            if (elements.filtroTipo) elements.filtroTipo.value = '';
+            if (elements.filtroFechaInicio) elements.filtroFechaInicio.value = '';
+            if (elements.filtroFechaFin) elements.filtroFechaFin.value = '';
+            handleFilter();
+        });
         elements.filtroTipo?.addEventListener('change', handleFilter);
         
         // View toggle
@@ -415,7 +422,7 @@
             
             // Llenar select de tipos
             populateTipoSelect(elements.tipoMedicionSelect, 'Selecciona un tipo...');
-            populateTipoSelect(elements.filtroTipo, 'Todos');
+            populateTipoSelect(elements.filtroTipo, 'Todos los tipos');
             
             // Actualizar valores del formulario
             handleTipoMedicionChange();
@@ -753,7 +760,7 @@
      * Elimina una medición
      */
     async function deleteMedicion(id) {
-        if (!confirm('¿Estás seguro de eliminar esta medición?')) return;
+        if (!(await Utils.confirmDialog('¿Estás seguro de eliminar esta medición?', { title: 'Eliminar medición', okText: 'Eliminar', danger: true }))) return;
         
         const result = await Firestore.deleteMedicion(id);
         
@@ -778,6 +785,9 @@
             filters.fechaFin = elements.filtroFechaFin.value;
         }
         
+        const activo = Object.keys(filters).length > 0;
+        elements.btnLimpiarFiltros?.classList.toggle('hidden', !activo);
+
         await loadMediciones(filters);
     }
 
