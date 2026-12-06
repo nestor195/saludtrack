@@ -7,10 +7,10 @@
     'use strict';
 
     const css = `
-.quick-card{background:var(--bg-primary);border:1px solid var(--surface-border);border-radius:var(--border-radius-lg,18px);padding:16px;margin:0 0 20px;box-shadow:var(--shadow)}
-.quick-title{margin:0 0 12px;font-size:1.05rem;font-weight:700;color:var(--text-primary)}
+.quick-card{background:var(--bg-primary);border:1px solid var(--surface-border);border-radius:var(--border-radius-lg,18px);padding:16px;margin:0 0 12px;box-shadow:var(--shadow)}
+.quick-title{margin:0 0 8px;font-size:1.05rem;font-weight:700;color:var(--text-primary)}
 .quick-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.quick-btn{min-height:64px;border:2px solid var(--primary-color);background:var(--primary-soft);color:var(--primary-color);border-radius:var(--border-radius,14px);font-size:1.15rem;font-weight:700;cursor:pointer;font-family:inherit}
+.quick-btn{min-height:60px;border:2px solid var(--primary-color);background:var(--primary-soft);color:var(--primary-color);border-radius:var(--border-radius,14px);font-size:1.15rem;font-weight:700;cursor:pointer;font-family:inherit}
 .quick-btn.active{background:var(--primary-color);color:#fff}
 .quick-panel{margin-top:14px}
 .quick-last{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.9rem;color:var(--text-secondary);margin-bottom:12px}
