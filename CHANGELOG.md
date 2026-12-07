@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.4.4 (2026-12-07)
+- Corrección: el celular seguía mostrando la versión anterior porque el service worker guardaba los archivos en caché y no los renovaba (la corrección del gráfico de v1.4.3 no llegaba). Ahora la app busca primero la versión nueva en la red y usa la caché solo sin conexión, y la caché cambió de nombre para que el celular se actualice solo.
+
 ## v1.4.3 (2026-12-07)
 - Corrección: en el Historial, la vista Gráfico sin datos dejaba un espacio vacío grande arriba del cartel "Sin datos para mostrar" (el contenedor del gráfico conservaba su altura aunque estuviera vacío); ahora ese espacio se oculta cuando no hay datos y vuelve cuando hay algo para graficar.
 
