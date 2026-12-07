@@ -1,6 +1,6 @@
 /** Versión de la app: único lugar donde se cambia. */
-window.APP_VERSION = '1.4.2';
-window.APP_VERSION_DATE = '2026-12-06';
+window.APP_VERSION = '1.4.3';
+window.APP_VERSION_DATE = '2026-12-07';
 (function () {
     function init() {
         var v = 'v' + window.APP_VERSION;
