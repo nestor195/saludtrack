@@ -4,7 +4,7 @@
  * Manejo de caché y funcionamiento offline.
  */
 
-const CACHE_NAME = 'saludtrack-v6.4.2';
+const CACHE_NAME = 'saludtrack-v1.4.4';
 const OFFLINE_URL = 'offline.html';
 
 // Archivos a cachear durante la instalación
@@ -91,45 +91,29 @@ self.addEventListener('fetch', (event) => {
         return;
     }
     
+    // Red primero: siempre la version mas nueva; la cache queda de respaldo sin conexion
     event.respondWith(
-        caches.match(event.request)
-            .then((cachedResponse) => {
-                if (cachedResponse) {
-                    // Retornar respuesta cacheada
-                    return cachedResponse;
+        fetch(event.request, { cache: 'no-cache' })
+            .then((response) => {
+                if (response && response.status === 200 && response.type === 'basic') {
+                    const responseToCache = response.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseToCache));
                 }
-                
-                // Intentar obtener de la red
-                return fetch(event.request)
-                    .then((response) => {
-                        // Verificar respuesta válida
-                        if (!response || response.status !== 200 || response.type !== 'basic') {
-                            return response;
-                        }
-                        
-                        // Clonar respuesta para cachear
-                        const responseToCache = response.clone();
-                        
-                        caches.open(CACHE_NAME)
-                            .then((cache) => {
-                                cache.put(event.request, responseToCache);
-                            });
-                        
-                        return response;
-                    })
-                    .catch((error) => {
-                        console.error('[ServiceWorker] Error en fetch:', error);
-                        
-                        // Si es una navegación, mostrar página offline
-                        if (event.request.mode === 'navigate') {
-                            return caches.match(OFFLINE_URL);
-                        }
-                        
-                        return new Response('Sin conexión', {
-                            status: 503,
-                            statusText: 'Service Unavailable'
-                        });
+                return response;
+            })
+            .catch(() => {
+                return caches.match(event.request).then((cachedResponse) => {
+                    if (cachedResponse) {
+                        return cachedResponse;
+                    }
+                    if (event.request.mode === 'navigate') {
+                        return caches.match(OFFLINE_URL);
+                    }
+                    return new Response('Sin conexión', {
+                        status: 503,
+                        statusText: 'Service Unavailable'
                     });
+                });
             })
     );
 });
