@@ -2,7 +2,7 @@
 
 PWA para registrar y seguir mediciones de salud personales: presión arterial, glucosa y peso. Funciona sin conexión y sincroniza con la nube cuando vuelve internet.
 
-**Versión actual:** v1.4.0 (ver [CHANGELOG](CHANGELOG.md))
+**Versión actual:** v1.4.4 (ver [CHANGELOG](CHANGELOG.md))
 
 **Demo en vivo:** https://nestor195.github.io/saludtrack/
 
@@ -18,14 +18,14 @@ Registrar una medición, historial con filtros y administración de tipos de med
 
 ## Qué hace
 
-- Login con Google (Firebase Authentication).
+- Login con Google o con mail y contraseña (Firebase Authentication).
 - Registro de mediciones con formulario que cambia según el tipo (presión con sistólica y diastólica, glucosa, peso) y observaciones opcionales.
 - Historial en lista y en gráficos (Chart.js), con filtros por tipo y rango de fechas.
 - Colores según rangos de referencia: cada medición lleva borde y etiqueta de color (normal, atención, fuera de rango).
 - Exportar a Excel (.xlsx) y a PDF lo que está filtrado en pantalla.
 - Diseño renovado con modo claro y modo oscuro (sigue el tema del sistema y se puede cambiar con el botón del encabezado).
 - Funciona offline: guarda en IndexedDB y sincroniza con Firestore al recuperar la conexión.
-- Instalable en el celular o la computadora como app (manifest y service worker).
+- Instalable en el celular o la computadora como app (manifest y service worker). El service worker busca primero la versión nueva en la red y usa la caché solo sin conexión, así que las actualizaciones llegan solas.
 
 ## Rangos de referencia
 
