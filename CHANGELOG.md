@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.4.3 (2026-12-07)
+- Corrección: en el Historial, la vista Gráfico sin datos dejaba un espacio vacío grande arriba del cartel "Sin datos para mostrar" (el contenedor del gráfico conservaba su altura aunque estuviera vacío); ahora ese espacio se oculta cuando no hay datos y vuelve cuando hay algo para graficar.
+
 ## v1.4.2 (2026-12-06)
 - Corrección: en el celular, el pie de versión y el espacio de la barra inferior sumaban unos 40 px de scroll de más en Registrar. Ahora el espacio para la barra va al final del contenido y el pie se oculta en pantallas chicas (la versión sigue en Acerca de).
 
