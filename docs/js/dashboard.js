@@ -116,7 +116,8 @@
             btnConfirmarEliminar: document.getElementById('btn-confirmar-eliminar'),
             
             // Chart
-            medicionesChart: document.getElementById('mediciones-chart')
+            medicionesChart: document.getElementById('mediciones-chart'),
+            chartContainer: document.querySelector('#grafico-view .chart-container')
         };
     }
 
@@ -602,6 +603,8 @@
             elements.medicionesList.innerHTML = '';
             elements.emptyState?.classList.remove('hidden');
             elements.chartEmpty?.classList.remove('hidden');
+            elements.chartContainer?.classList.add('hidden');
+            if (state.chart) { state.chart.destroy(); state.chart = null; }
             document.dispatchEvent(new CustomEvent('saludtrack:mediciones', { detail: { mediciones: state.mediciones, tipos: state.tiposMedicion } }));
             return;
         }
@@ -814,21 +817,18 @@
      */
     function updateChart() {
         const tipoId = elements.filtroTipo?.value;
-        
-        if (!tipoId) {
-            elements.chartEmpty?.classList.remove('hidden');
-            return;
-        }
-        
         const tipo = state.tiposMedicion.find(t => t.id === tipoId);
-        const medicionesFiltradas = state.mediciones.filter(m => m.medicion_id === tipoId);
+        const medicionesFiltradas = tipoId ? state.mediciones.filter(m => m.medicion_id === tipoId) : [];
         
-        if (medicionesFiltradas.length === 0) {
+        if (!tipo || medicionesFiltradas.length === 0) {
             elements.chartEmpty?.classList.remove('hidden');
+            elements.chartContainer?.classList.add('hidden');
+            if (state.chart) { state.chart.destroy(); state.chart = null; }
             return;
         }
         
         elements.chartEmpty?.classList.add('hidden');
+        elements.chartContainer?.classList.remove('hidden');
         
         const labels = medicionesFiltradas.map(m => Utils.formatDate(m.fechayhora, false));
         const datos = medicionesFiltradas.map(m => m.valor);
