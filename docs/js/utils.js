@@ -26,6 +26,17 @@ const Utils = (function() {
     }
 
     /**
+     * Fecha corta y hora por separado, para etiquetas del grafico en dos renglones: ["9 dic", "20:11"]
+     */
+    function formatDateShortParts(date) {
+        const d = new Date(date);
+        return [
+            d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }),
+            d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
+        ];
+    }
+
+    /**
      * Formatea una fecha para input datetime-local
      */
     function formatDateTimeLocal(date = new Date()) {
@@ -413,6 +424,7 @@ const Utils = (function() {
     // API pública
     return {
         formatDate,
+        formatDateShortParts,
         formatDateTimeLocal,
         formatDateInput,
         getDateDaysAgo,
