@@ -830,9 +830,11 @@
         elements.chartEmpty?.classList.add('hidden');
         elements.chartContainer?.classList.remove('hidden');
         
-        const labels = medicionesFiltradas.map(m => Utils.formatDate(m.fechayhora, false));
-        const datos = medicionesFiltradas.map(m => m.valor);
-        const datos2 = medicionesFiltradas.map(m => m.valor2);
+        // Orden cronologico (mas viejo a la izquierda) y etiquetas cortas de fecha
+        const ordenadas = [...medicionesFiltradas].sort((a, b) => new Date(a.fechayhora) - new Date(b.fechayhora));
+        const labels = ordenadas.map(m => Utils.formatDateShortParts(m.fechayhora));
+        const datos = ordenadas.map(m => m.valor);
+        const datos2 = ordenadas.map(m => m.valor2);
         
         // Destruir gráfico anterior
         if (state.chart) {
@@ -871,6 +873,12 @@
                     }
                 },
                 scales: {
+                    x: {
+                        ticks: {
+                            font: { size: 10 },
+                            maxRotation: 45
+                        }
+                    },
                     y: {
                         beginAtZero: false
                     }
