@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.4.5 (2026-12-09)
+- Gráfico del Historial: las fechas del eje ahora van en orden cronológico (de la más vieja a la más nueva) y se muestran cortas, con la fecha y la hora en dos renglones ("9 dic" / "20:11"), así se distinguen las mediciones del mismo día, no dejan un espacio en blanco grande y se leen sin rotarse.
+
 ## v1.4.4 (2026-12-07)
 - Corrección: el celular seguía mostrando la versión anterior porque el service worker guardaba los archivos en caché y no los renovaba (la corrección del gráfico de v1.4.3 no llegaba). Ahora la app busca primero la versión nueva en la red y usa la caché solo sin conexión, y la caché cambió de nombre para que el celular se actualice solo.
 
