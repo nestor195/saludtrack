@@ -15,7 +15,9 @@
         mediciones: [],
         currentTab: 'registro',
         currentView: 'lista',
-        chart: null
+        chart: null,
+        rango: 'semana',     // rango de tiempo del Historial: semana | mes | seisMeses (se recuerda en el dispositivo)
+        desplazamiento: 0    // cuántos rangos hacia atrás está la ventana (0 = la actual)
     };
 
     // Referencias a elementos del DOM
@@ -83,9 +85,12 @@
             
             // Filters
             filtroTipo: document.getElementById('filtro-tipo'),
-            filtroFechaInicio: document.getElementById('filtro-fecha-inicio'),
-            filtroFechaFin: document.getElementById('filtro-fecha-fin'),
-            btnLimpiarFiltros: document.getElementById('btn-limpiar-filtros'),
+            rangoBtns: document.querySelectorAll('.range-btn'),
+            btnRangoAnterior: document.getElementById('btn-rango-anterior'),
+            btnRangoSiguiente: document.getElementById('btn-rango-siguiente'),
+            rangoEtiqueta: document.getElementById('rango-etiqueta'),
+            emptyStateText: document.getElementById('empty-state-text'),
+            chartEmptyText: document.getElementById('chart-empty-text'),
             
             // Views
             viewBtns: document.querySelectorAll('.view-btn'),
@@ -163,16 +168,18 @@
             elements.fechaHoraInput.value = Utils.formatDateTimeLocal();
         }
         
-        // Filters
-        elements.filtroFechaInicio?.addEventListener('change', handleFilter);
-        elements.filtroFechaFin?.addEventListener('change', handleFilter);
-        elements.btnLimpiarFiltros?.addEventListener('click', () => {
-            if (elements.filtroTipo) elements.filtroTipo.value = '';
-            if (elements.filtroFechaInicio) elements.filtroFechaInicio.value = '';
-            if (elements.filtroFechaFin) elements.filtroFechaFin.value = '';
+        // Filtros del Historial: el tipo se recuerda y el rango se mueve con los botones
+        elements.filtroTipo?.addEventListener('change', () => {
+            guardarTipoFiltro(elements.filtroTipo.value);
             handleFilter();
         });
-        elements.filtroTipo?.addEventListener('change', handleFilter);
+        elements.rangoBtns.forEach(btn => {
+            btn.addEventListener('click', () => cambiarRango(btn.dataset.rango));
+        });
+        elements.btnRangoAnterior?.addEventListener('click', () => moverRango(1));
+        elements.btnRangoSiguiente?.addEventListener('click', () => moverRango(-1));
+        state.rango = rangoGuardado();
+        actualizarControlesRango();
         
         // View toggle
         elements.viewBtns.forEach(btn => {
@@ -241,8 +248,8 @@
         // Cargar tipos de medición
         await loadTiposMedicion();
         
-        // Cargar mediciones recientes
-        await loadMediciones();
+        // Cargar mediciones con el tipo y el rango que se están viendo
+        await handleFilter();
         
         // Verificar si es admin (mostrar tab de admin)
         if (Auth.isAdmin()) {
@@ -399,7 +406,7 @@
         
         // Cargar datos según la pestaña
         if (tabName === 'historial') {
-            loadMediciones();
+            handleFilter();
         } else if (tabName === 'admin') {
             loadTiposAdmin();
         }
@@ -426,7 +433,7 @@
             
             // Llenar select de tipos
             populateTipoSelect(elements.tipoMedicionSelect, 'Selecciona un tipo...');
-            populateTipoSelect(elements.filtroTipo, 'Todos los tipos');
+            populateFiltroTipo();
             
             // Actualizar valores del formulario
             handleTipoMedicionChange();
@@ -447,6 +454,163 @@
             option.textContent = `${tipo.nombre} (${tipo.unidad})`;
             select.appendChild(option);
         });
+    }
+
+    const CLAVE_TIPO = 'saludtrack-filtro-tipo';
+    const CLAVE_RANGO = 'saludtrack-filtro-rango';
+    const RANGO_POR_DEFECTO = 'semana';
+
+    // Tamaños del rango de tiempo del Historial
+    const RANGOS = {
+        semana: { dias: 7 },
+        mes: { meses: 1 },
+        seisMeses: { meses: 6 }
+    };
+
+    function tipoGuardado() {
+        try { return localStorage.getItem(CLAVE_TIPO); } catch (e) { return null; }
+    }
+
+    function guardarTipoFiltro(id) {
+        try { localStorage.setItem(CLAVE_TIPO, id || ''); } catch (e) { /* sin localStorage no se recuerda */ }
+    }
+
+    /**
+     * Rango recordado en este dispositivo; si no hay nada guardado (o el valor
+     * guardado ya no es válido) se usa 1 semana
+     */
+    function rangoGuardado() {
+        try {
+            const guardado = localStorage.getItem(CLAVE_RANGO);
+            return RANGOS[guardado] ? guardado : RANGO_POR_DEFECTO;
+        } catch (e) {
+            return RANGO_POR_DEFECTO;
+        }
+    }
+
+    function guardarRangoFiltro(rango) {
+        try { localStorage.setItem(CLAVE_RANGO, rango); } catch (e) { /* sin localStorage no se recuerda */ }
+    }
+
+    /**
+     * Llena el filtro de tipo sin la opción "todos los tipos": se muestra el
+     * último tipo elegido en este dispositivo y, si no hay ninguno guardado,
+     * el primero de la lista.
+     */
+    function populateFiltroTipo() {
+        const select = elements.filtroTipo;
+        if (!select) return;
+        
+        select.innerHTML = '';
+        state.tiposMedicion.forEach(tipo => {
+            const option = document.createElement('option');
+            option.value = tipo.id;
+            option.textContent = `${tipo.nombre} (${tipo.unidad})`;
+            select.appendChild(option);
+        });
+        
+        const guardado = tipoGuardado();
+        if (guardado && state.tiposMedicion.some(t => t.id === guardado)) {
+            select.value = guardado;
+        } else if (state.tiposMedicion.length > 0) {
+            select.value = state.tiposMedicion[0].id;
+        }
+        guardarTipoFiltro(select.value);
+    }
+
+    /**
+     * Resta días o meses a una fecha (los meses se recortan al último día del mes)
+     */
+    function restarPeriodo(fecha, rango, veces) {
+        const f = new Date(fecha.getTime());
+        if (rango.dias) {
+            f.setDate(f.getDate() - rango.dias * veces);
+            return f;
+        }
+        const dia = f.getDate();
+        f.setDate(1);
+        f.setMonth(f.getMonth() - rango.meses * veces);
+        const ultimoDia = new Date(f.getFullYear(), f.getMonth() + 1, 0).getDate();
+        f.setDate(Math.min(dia, ultimoDia));
+        return f;
+    }
+
+    /**
+     * Ventana de fechas que se está viendo: el rango elegido terminando hoy,
+     * corrido hacia atrás "desplazamiento" veces. Las ventanas quedan pegadas
+     * (si la actual es 12 nov – 11 dic, la anterior es 12 oct – 11 nov).
+     */
+    function ventanaDeRango() {
+        const rango = RANGOS[state.rango] || RANGOS.mes;
+        const fin = new Date();
+        fin.setHours(0, 0, 0, 0);
+        let inicio = new Date(fin.getTime());
+        
+        for (let i = 0; i <= state.desplazamiento; i++) {
+            inicio = restarPeriodo(fin, rango, 1);
+            inicio.setDate(inicio.getDate() + 1);
+            if (i < state.desplazamiento) {
+                fin.setTime(inicio.getTime());
+                fin.setDate(fin.getDate() - 1);
+            }
+        }
+        
+        return { inicio, fin };
+    }
+
+    function etiquetaDeRango(inicio, fin) {
+        const opciones = { day: 'numeric', month: 'short' };
+        const desde = inicio.toLocaleDateString('es-ES', opciones);
+        const hasta = fin.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+        return `${desde} – ${hasta}`;
+    }
+
+    function descripcionRango() {
+        const { inicio, fin } = ventanaDeRango();
+        return etiquetaDeRango(inicio, fin);
+    }
+
+    function nombreTipoFiltrado() {
+        const tipo = state.tiposMedicion.find(t => t.id === elements.filtroTipo?.value);
+        return tipo ? tipo.nombre : '';
+    }
+
+    /**
+     * Marca el preset activo, escribe las fechas del rango y apaga el botón de
+     * avanzar cuando ya se está en el rango actual
+     */
+    function actualizarControlesRango() {
+        const { inicio, fin } = ventanaDeRango();
+        
+        elements.rangoBtns.forEach(btn => {
+            const activo = btn.dataset.rango === state.rango;
+            btn.classList.toggle('active', activo);
+            btn.setAttribute('aria-pressed', activo ? 'true' : 'false');
+        });
+        if (elements.rangoEtiqueta) {
+            elements.rangoEtiqueta.textContent = etiquetaDeRango(inicio, fin);
+        }
+        if (elements.btnRangoSiguiente) {
+            elements.btnRangoSiguiente.disabled = state.desplazamiento === 0;
+        }
+    }
+
+    function cambiarRango(rango) {
+        if (!RANGOS[rango] || rango === state.rango) return;
+        state.rango = rango;
+        state.desplazamiento = 0;
+        guardarRangoFiltro(rango);
+        handleFilter();
+    }
+
+    /**
+     * Mueve la ventana un rango hacia atrás (1) o hacia adelante (-1)
+     */
+    function moverRango(pasos) {
+        const nuevo = state.desplazamiento + pasos;
+        if (nuevo < 0) return;
+        state.desplazamiento = nuevo;
+        handleFilter();
     }
 
     /**
@@ -569,7 +733,7 @@
             elements.tipoMedicionSelect.value = '';
             
             // Recargar mediciones
-            await loadMediciones();
+            await handleFilter();
         }
     }
 
@@ -588,7 +752,7 @@
             state.mediciones = result.data;
             renderMediciones();
             if (result.truncated) {
-                Utils.showToast('Se muestran las 100 mediciones más recientes. Usá los filtros de fecha para ver otras.', 'info', 5000);
+                Utils.showToast('Se muestran las 100 mediciones más recientes del rango. Elegí un rango más corto para ver otras.', 'info', 5000);
             }
         } else {
             // Un error no es "sin datos": se conserva lo que ya se mostraba y se avisa
@@ -608,6 +772,12 @@
             elements.chartEmpty?.classList.remove('hidden');
             elements.chartContainer?.classList.add('hidden');
             if (state.chart) { state.chart.destroy(); state.chart = null; }
+            const tipoNombre = nombreTipoFiltrado();
+            if (elements.emptyStateText) {
+                elements.emptyStateText.textContent = tipoNombre
+                    ? `No hay mediciones de ${tipoNombre} en el rango ${descripcionRango()}. Probá con otro rango o volvé con la flecha de la izquierda.`
+                    : 'No tienes mediciones registradas aún';
+            }
             document.dispatchEvent(new CustomEvent('saludtrack:mediciones', { detail: { mediciones: state.mediciones, tipos: state.tiposMedicion } }));
             return;
         }
@@ -754,7 +924,7 @@
             if (result.success) {
                 closeModal('modal-medicion');
                 editingId = null;
-                await loadMediciones();
+                await handleFilter();
             }
         } finally {
             savingEdit = false;
@@ -771,7 +941,7 @@
         const result = await Firestore.deleteMedicion(id);
         
         if (result.success) {
-            await loadMediciones();
+            await handleFilter();
         }
     }
 
@@ -784,15 +954,11 @@
         if (elements.filtroTipo?.value) {
             filters.tipoId = elements.filtroTipo.value;
         }
-        if (elements.filtroFechaInicio?.value) {
-            filters.fechaInicio = elements.filtroFechaInicio.value;
-        }
-        if (elements.filtroFechaFin?.value) {
-            filters.fechaFin = elements.filtroFechaFin.value;
-        }
         
-        const activo = Object.keys(filters).length > 0;
-        elements.btnLimpiarFiltros?.classList.toggle('hidden', !activo);
+        const { inicio, fin } = ventanaDeRango();
+        filters.fechaInicio = Utils.formatDateInput(inicio);
+        filters.fechaFin = Utils.formatDateInput(fin);
+        actualizarControlesRango();
 
         await loadMediciones(filters);
     }
@@ -849,6 +1015,11 @@
         const medicionesFiltradas = tipoId ? state.mediciones.filter(m => m.medicion_id === tipoId) : [];
         
         if (!tipo || medicionesFiltradas.length === 0) {
+            if (elements.chartEmptyText) {
+                elements.chartEmptyText.textContent = tipo
+                    ? `No hay mediciones de ${tipo.nombre} en el rango ${descripcionRango()}. Probá con otro rango o volvé con la flecha de la izquierda.`
+                    : 'No hay mediciones en el rango elegido';
+            }
             elements.chartEmpty?.classList.remove('hidden');
             elements.chartContainer?.classList.add('hidden');
             if (state.chart) { state.chart.destroy(); state.chart = null; }
