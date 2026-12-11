@@ -1,5 +1,10 @@
 # Cambios
 
+## v1.6.0 (2026-12-11)
+- Historial: el selector de tipo ya no tiene la opción "Todos los tipos". Siempre hay un tipo elegido y la app recuerda el último que usaste en ese dispositivo; si es la primera vez, muestra el primero de la lista.
+- Historial: el rango de fechas ahora se elige con tres opciones (1 semana, 1 mes, 6 meses) en lugar de las dos fechas Desde/Hasta, y dos flechas corren la ventana hacia atrás y hacia adelante de a un rango por vez (con 1 mes elegido, un toque va al mes anterior). Entre las flechas se ve el rango concreto que estás viendo; el rango también se recuerda en el dispositivo y, si nunca elegiste uno, arranca en 1 semana.
+- Si el rango elegido no tiene mediciones, el cartel lo explica y sugiere volver con la flecha de la izquierda.
+
 ## v1.5.0 (2026-12-10)
 - Historial, vista Gráfico: la separación entre mediciones ahora es proporcional al tiempo transcurrido entre ellas. Si dos mediciones son del mismo día quedan juntas, y si pasó una semana entre dos, queda el hueco de una semana; el eje horizontal es una línea de tiempo real, no una fila de puntos equidistantes.
 - El eje de fechas se adapta solo al rango que se está viendo (días, semanas o meses) y las etiquetas siguen siendo cortas ("9 dic" y, cuando corresponde, la hora en un segundo renglón). Al tocar un punto, el globo muestra la fecha y hora completas.
