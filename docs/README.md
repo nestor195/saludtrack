@@ -19,7 +19,7 @@ Una Aplicación Web Progresiva (PWA) desarrollada con HTML5, CSS3 y JavaScript n
 
 ### Visualización de Historial
 - ✅ Listado cronológico de mediciones
-- ✅ Filtros por tipo de medición y rango de fechas
+- ✅ Filtros del historial: un tipo de medición por vez (se recuerda el último) y rangos de 1 semana, 1 mes o 6 meses con flechas para mover la ventana
 - ✅ Vista de lista y gráficos (Chart.js)
 - ✅ Estadísticas básicas
 
