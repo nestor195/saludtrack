@@ -4,7 +4,7 @@
  * Manejo de caché y funcionamiento offline.
  */
 
-const CACHE_NAME = 'saludtrack-v1.4.4';
+const CACHE_NAME = 'saludtrack-v1.5.0';
 const OFFLINE_URL = 'offline.html';
 
 // Archivos a cachear durante la instalación

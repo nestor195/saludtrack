@@ -354,16 +354,27 @@ const Firestore = (function() {
                 query = query.where('medicion_id', '==', filters.tipoId);
             }
             
+            // 'fechayhora' se guarda como texto ISO en UTC (new Date(...).toISOString()),
+            // así que los filtros se comparan también como texto ISO: una fecha suelta
+            // nunca coincide con ese campo. El día del filtro se toma en hora local
+            // (new Date('2026-11-05') sería medianoche UTC, o sea el día anterior acá).
+            const isoDelFiltro = (valor, finDelDia) => {
+                const [anio, mes, dia] = String(valor).split('-').map(Number);
+                const fecha = new Date(anio, mes - 1, dia);
+                if (finDelDia) {
+                    fecha.setHours(23, 59, 59, 999);
+                } else {
+                    fecha.setHours(0, 0, 0, 0);
+                }
+                return fecha.toISOString();
+            };
+            
             if (filters.fechaInicio) {
-                const startDate = new Date(filters.fechaInicio);
-                startDate.setHours(0, 0, 0, 0);
-                query = query.where('fechayhora', '>=', startDate);
+                query = query.where('fechayhora', '>=', isoDelFiltro(filters.fechaInicio, false));
             }
             
             if (filters.fechaFin) {
-                const endDate = new Date(filters.fechaFin);
-                endDate.setHours(23, 59, 59, 999);
-                query = query.where('fechayhora', '<=', endDate);
+                query = query.where('fechayhora', '<=', isoDelFiltro(filters.fechaFin, true));
             }
             
             // Limitar resultados
@@ -464,7 +475,8 @@ const Firestore = (function() {
                 .doc(userId)
                 .collection(COLLECTIONS.MEDICIONES)
                 .where('medicion_id', '==', tipoId)
-                .where('fechayhora', '>=', fechaInicio)
+                // 'fechayhora' es texto ISO, se compara con texto ISO
+                .where('fechayhora', '>=', fechaInicio.toISOString())
                 .orderBy('fechayhora', 'asc')
                 .get(), TIMEOUT_READ_MS, 'estadísticas');
             

@@ -1100,6 +1100,12 @@ body {
     height: 320px;
 }
 
+/* El canvas acepta el arrastre horizontal del dedo para seguir la medición;
+   el scroll vertical de la página sigue funcionando (pan-y) */
+.chart-container canvas {
+    touch-action: pan-y;
+}
+
 /* ==========================================
    Admin: tipos de medición
    ========================================== */

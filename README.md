@@ -2,7 +2,7 @@
 
 PWA para registrar y seguir mediciones de salud personales: presión arterial, glucosa y peso. Funciona sin conexión y sincroniza con la nube cuando vuelve internet.
 
-**Versión actual:** v1.4.5 (ver [CHANGELOG](CHANGELOG.md))
+**Versión actual:** v1.5.0 (ver [CHANGELOG](CHANGELOG.md))
 
 **Demo en vivo:** https://nestor195.github.io/saludtrack/
 
@@ -20,7 +20,7 @@ Nueva medición, historial con filtros y pantalla de inicio.
 
 - Login con Google o con mail y contraseña (Firebase Authentication).
 - Registro de mediciones con formulario que cambia según el tipo (presión con sistólica y diastólica, glucosa, peso) y observaciones opcionales.
-- Historial en lista y en gráficos (Chart.js), con filtros por tipo y rango de fechas.
+- Historial en lista y en gráficos (Chart.js), con filtros por tipo y rango de fechas. El gráfico usa un eje de tiempo real: la distancia entre mediciones es proporcional al tiempo transcurrido. Al pasar el dedo o el mouse por el gráfico se marca la medición más cercana y se muestra su resumen (fecha, hora y valores).
 - Colores según rangos de referencia: cada medición lleva borde y etiqueta de color (normal, atención, fuera de rango).
 - Exportar a Excel (.xlsx) y a PDF lo que está filtrado en pantalla.
 - Diseño renovado con modo claro y modo oscuro (sigue el tema del sistema y se puede cambiar con el botón del encabezado).
@@ -51,7 +51,7 @@ ExcelJS se carga desde jsDelivr la primera vez que tocás Excel, así que ese pr
 - HTML, CSS y JavaScript sin framework
 - Firebase: Authentication y Firestore
 - IndexedDB y Service Worker
-- Chart.js
+- Chart.js (con adaptador de fechas chartjs-adapter-date-fns)
 - ExcelJS (exportar a Excel)
 
 ## Estructura

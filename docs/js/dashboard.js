@@ -44,6 +44,9 @@
         
         // Inicializar módulo de sincronización
         Sync.init();
+        
+        // En el celular el globo del gráfico no se cierra solo al levantar el dedo
+        configurarGloboMovil();
     }
 
     /**
@@ -813,6 +816,31 @@
     }
 
     /**
+     * Oculta el globo del gráfico unos segundos después de levantar el dedo,
+     * si no, en el celular queda tapando los datos hasta que se toca otra cosa
+     */
+    let temporizadorGlobo = null;
+    function configurarGloboMovil() {
+        const canvas = elements.medicionesChart;
+        if (!canvas) return;
+        
+        canvas.addEventListener('touchstart', () => {
+            clearTimeout(temporizadorGlobo);
+            temporizadorGlobo = null;
+        }, { passive: true });
+        
+        canvas.addEventListener('touchend', () => {
+            clearTimeout(temporizadorGlobo);
+            temporizadorGlobo = setTimeout(() => {
+                temporizadorGlobo = null;
+                if (!state.chart) return;
+                state.chart.tooltip.setActiveElements([], { x: 0, y: 0 });
+                state.chart.update('none');
+            }, 2500);
+        });
+    }
+
+    /**
      * Actualiza el gráfico
      */
     function updateChart() {
@@ -830,22 +858,25 @@
         elements.chartEmpty?.classList.add('hidden');
         elements.chartContainer?.classList.remove('hidden');
         
-        // Orden cronologico (mas viejo a la izquierda) y etiquetas cortas de fecha
+        // Cada punto se ubica en el eje X segun su fecha y hora reales: la distancia
+        // entre dos mediciones es proporcional al tiempo transcurrido entre ellas.
         const ordenadas = [...medicionesFiltradas].sort((a, b) => new Date(a.fechayhora) - new Date(b.fechayhora));
-        const labels = ordenadas.map(m => Utils.formatDateShortParts(m.fechayhora));
-        const datos = ordenadas.map(m => m.valor);
-        const datos2 = ordenadas.map(m => m.valor2);
+        const aPunto = (m, valor) => ({ x: new Date(m.fechayhora).getTime(), y: valor });
+        const datos = ordenadas.map(m => aPunto(m, m.valor));
+        const datos2 = ordenadas.map(m => aPunto(m, m.valor2));
         
         // Destruir gráfico anterior
         if (state.chart) {
             state.chart.destroy();
+            state.chart = null;
         }
         
+        const color = Utils.getMedicionColor(tipo.nombre);
         const datasets = [{
             label: tipo.requiere_dos_valores ? 'Sistólica' : tipo.nombre,
             data: datos,
-            borderColor: Utils.getMedicionColor(tipo.nombre),
-            backgroundColor: Utils.getMedicionColor(tipo.nombre) + '20',
+            borderColor: color,
+            backgroundColor: color + '20',
             tension: 0.3,
             fill: true
         }];
@@ -861,30 +892,149 @@
             });
         }
         
-        state.chart = new Chart(elements.medicionesChart, {
-            type: 'line',
-            data: { labels, datasets },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'bottom'
-                    }
-                },
-                scales: {
-                    x: {
-                        ticks: {
-                            font: { size: 10 },
-                            maxRotation: 45
-                        }
-                    },
-                    y: {
-                        beginAtZero: false
-                    }
+        // Al pasar el dedo (o el mouse) por el gráfico se marca la medición más cercana
+        // en horizontal y el globo la sigue, sin necesidad de tocar el punto justo
+        const opcionesBase = {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                mode: 'index',
+                intersect: false
+            },
+            plugins: {
+                legend: {
+                    position: 'bottom'
                 }
             }
-        });
+        };
+        
+        // Una línea del globo por cada valor de la medición (con su unidad)
+        const etiquetaValor = (item) => {
+            const unidad = tipo.unidad ? ' ' + tipo.unidad : '';
+            const numero = tipo.requiere_dos_valores ? String(item.parsed.y) : Utils.formatNumber(item.parsed.y, 1);
+            return item.dataset.label + ': ' + numero + unidad;
+        };
+        
+        const tooltipTiempo = {
+            callbacks: {
+                title: (items) => items.length ? Utils.formatDate(new Date(items[0].parsed.x)) : '',
+                label: etiquetaValor
+            }
+        };
+        
+        const tooltipCategoria = {
+            callbacks: {
+                label: etiquetaValor
+            }
+        };
+        
+        // Línea vertical punteada que marca la medición señalada con el dedo o el mouse
+        const guiaVertical = {
+            id: 'guiaVertical',
+            afterDatasetsDraw(chart) {
+                const tooltip = chart.tooltip;
+                if (!tooltip || tooltip.opacity === 0 || tooltip.getActiveElements().length === 0) return;
+                const x = tooltip.caretX;
+                const { top, bottom } = chart.chartArea;
+                const ctx = chart.ctx;
+                const oscuro = document.documentElement.dataset.theme === 'dark';
+                ctx.save();
+                ctx.beginPath();
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1;
+                ctx.strokeStyle = oscuro ? 'rgba(165, 174, 199, 0.55)' : 'rgba(85, 97, 122, 0.35)';
+                ctx.moveTo(x, top);
+                ctx.lineTo(x, bottom);
+                ctx.stroke();
+                ctx.restore();
+            }
+        };
+        
+        // Eje temporal: las fechas de las mediciones marcan la posición en el eje
+        const ejeTiempo = {
+            type: 'time',
+            time: {
+                tooltipFormat: 'dd/MM/yyyy HH:mm',
+                minUnit: 'minute'
+            },
+            ticks: {
+                font: { size: 10 },
+                maxRotation: 45,
+                autoSkip: true,
+                maxTicksLimit: 8,
+                callback: function (valor) {
+                    const d = new Date(valor);
+                    const partes = Utils.formatDateShortParts(d);
+                    // En los cortes de día alcanza con la fecha; si no, fecha y hora
+                    return (d.getHours() === 0 && d.getMinutes() === 0) ? partes[0] : partes;
+                }
+            }
+        };
+        
+        // Con una sola medición (o varias del mismo momento) se abre una ventana
+        // de unas horas para que el eje no muestre segundos
+        const tiempos = datos.map(p => p.x);
+        const minT = Math.min(...tiempos);
+        const maxT = Math.max(...tiempos);
+        if (maxT - minT < 60 * 60 * 1000) {
+            ejeTiempo.min = minT - 3 * 60 * 60 * 1000;
+            ejeTiempo.max = maxT + 3 * 60 * 60 * 1000;
+        }
+        
+        try {
+            state.chart = new Chart(elements.medicionesChart, {
+                type: 'line',
+                data: { datasets },
+                plugins: [guiaVertical],
+                options: {
+                    ...opcionesBase,
+                    plugins: {
+                        ...opcionesBase.plugins,
+                        tooltip: tooltipTiempo
+                    },
+                    scales: {
+                        x: ejeTiempo,
+                        y: { beginAtZero: false }
+                    }
+                }
+            });
+        } catch (error) {
+            // Sin el adaptador de fechas el eje temporal no se puede dibujar: el gráfico
+            // se muestra igual, con las mediciones una al lado de la otra (como antes)
+            console.warn('Eje temporal no disponible, se usa un eje por medición:', error);
+            // El gráfico fallido deja la canvas tomada: hay que soltarla antes de reintentar
+            const fallido = (window.Chart && Chart.getChart) ? Chart.getChart(elements.medicionesChart) : null;
+            if (fallido) fallido.destroy();
+            if (state.chart) {
+                state.chart.destroy();
+                state.chart = null;
+            }
+            const labels = ordenadas.map(m => Utils.formatDateShortParts(m.fechayhora));
+            state.chart = new Chart(elements.medicionesChart, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: datasets.map(ds => ({ ...ds, data: ds.data.map(p => p.y) }))
+                },
+                plugins: [guiaVertical],
+                options: {
+                    ...opcionesBase,
+                    plugins: {
+                        ...opcionesBase.plugins,
+                        tooltip: tooltipCategoria
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                font: { size: 10 },
+                                maxRotation: 45
+                            }
+                        },
+                        y: { beginAtZero: false }
+                    }
+                }
+            });
+        }
     }
 
     // ================================
