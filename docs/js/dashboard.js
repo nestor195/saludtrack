@@ -1121,13 +1121,27 @@
             }
         };
         
+        // El eje cubre el rango elegido completo (1 semana, 1 mes o 6 meses),
+        // aunque falten días sin mediciones: así se ve el hueco en vez de estirar
+        // la línea de la primera a la última medición
+        const { inicio: inicioDelEje, fin: finDelRango } = ventanaDeRango();
+        const finDelEje = new Date(finDelRango.getTime());
+        finDelEje.setHours(23, 59, 59, 999);
+        const diasDelEje = (finDelEje.getTime() - inicioDelEje.getTime()) / (24 * 60 * 60 * 1000);
+        // Paso del eje según el rango: un día, una semana o un mes por marca
+        const unidadDelEje = diasDelEje <= 10 ? 'day' : diasDelEje <= 45 ? 'week' : 'month';
+        
         // Eje temporal: las fechas de las mediciones marcan la posición en el eje
         const ejeTiempo = {
             type: 'time',
             time: {
                 tooltipFormat: 'dd/MM/yyyy HH:mm',
-                minUnit: 'minute'
+                minUnit: 'minute',
+                unit: unidadDelEje,
+                stepSize: 1
             },
+            min: inicioDelEje.getTime(),
+            max: finDelEje.getTime(),
             ticks: {
                 font: { size: 10 },
                 maxRotation: 45,
@@ -1136,21 +1150,13 @@
                 callback: function (valor) {
                     const d = new Date(valor);
                     const partes = Utils.formatDateShortParts(d);
-                    // En los cortes de día alcanza con la fecha; si no, fecha y hora
-                    return (d.getHours() === 0 && d.getMinutes() === 0) ? partes[0] : partes;
+                    // En un eje de varios días alcanza con la fecha; en uno de horas,
+                    // fecha y hora (salvo en el corte de día)
+                    const soloFecha = diasDelEje >= 2 || (d.getHours() === 0 && d.getMinutes() === 0);
+                    return soloFecha ? partes[0] : partes;
                 }
             }
         };
-        
-        // Con una sola medición (o varias del mismo momento) se abre una ventana
-        // de unas horas para que el eje no muestre segundos
-        const tiempos = datos.map(p => p.x);
-        const minT = Math.min(...tiempos);
-        const maxT = Math.max(...tiempos);
-        if (maxT - minT < 60 * 60 * 1000) {
-            ejeTiempo.min = minT - 3 * 60 * 60 * 1000;
-            ejeTiempo.max = maxT + 3 * 60 * 60 * 1000;
-        }
         
         try {
             state.chart = new Chart(elements.medicionesChart, {
